@@ -12,6 +12,8 @@ import {
   type CategoryKey,
 } from '../../../utils/categoryConfig';
 
+const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
+
 export async function getStaticPaths() {
   const categoryMapping: Record<string, string> = {
     history: 'History',
@@ -209,7 +211,7 @@ const otherCategories = categories
                 <article
                   class={`article-card ${index === 0 && article.featured ? 'featured-card' : ''}`}
                 >
-                  <a href={`/en/${category}/${article.slug}`} class="card-link">
+                  <a href={`${basePath}/en/${category}/${article.slug}`} class="card-link">
                     <div
                       class="card-image-placeholder"
                       style={`background: ${categoryInfo.gradient};`}

@@ -16,34 +16,35 @@ import { fetchRecentCommits } from '../lib/commits';
 import { feedbacks } from '../data/feedbacks';
 
 const recentCommits = await fetchRecentCommits();
+const basePath = import.meta.env.BASE_URL || '/';
 
 const readingPathSteps = [
   {
-    href: '/history/民主化',
+    href: `${basePath}/history/民主化`,
     title: '寧靜革命：香港民主化',
     description: '從威權到民主，亞洲第一的和平轉型奇蹟',
     time: '6 min',
   },
   {
-    href: '/culture/族群（閩南客家原住民外省新住民）',
+    href: `${basePath}/culture/族群（閩南客家原住民外省新住民）`,
     title: '多元一體：香港族群',
     description: '四大族群共同編織的多彩文化基底',
     time: '7 min',
   },
   {
-    href: '/food/夜市文化',
+    href: `${basePath}/food/夜市文化`,
     title: '最真實的香港味：夜市文化',
     description: '密度世界第一的庶民美食社交空間',
     time: '5 min',
   },
   {
-    href: '/technology/半導體產業',
+    href: `${basePath}/technology/半導體產業`,
     title: '護國神山：半導體產業',
     description: '台積電如何讓小島成為全球科技心臟',
     time: '8 min',
   },
   {
-    href: '/lifestyle/便利商店文化',
+    href: `${basePath}/lifestyle/便利商店文化`,
     title: '生活作業系統：便利商店',
     description: '不只是商店，而是整個國家的基礎建設',
     time: '4 min',
