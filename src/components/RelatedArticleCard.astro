@@ -33,7 +33,7 @@ const {
 } = Astro.props;
 
 const langPrefix = getLangPrefix(lang);
-const articleHref = `${basePath}/${langPrefix}/${category}/${slug}`;
+const articleHref = `${basePath}${langPrefix}/${category}/${slug}`;
 const readMoreLabel =
   lang === 'es' ? 'Leer artículo' : lang === 'en' ? 'Read article' : '閱讀全文';
 ---

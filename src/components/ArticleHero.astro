@@ -30,10 +30,11 @@ const {
   lang = 'zh-HK',
 } = Astro.props;
 
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const langPrefix = getLangPrefix(lang);
 const homeLabel = t('article.home', lang);
-const homeUrl = langPrefix ? `${langPrefix}/` : '/';
-const categoryUrl = `${langPrefix}/${category}`;
+const homeUrl = langPrefix ? `${base}${langPrefix}/` : `${base}/`;
+const categoryUrl = `${base}${langPrefix}/${category}`;
 ---
 
 <section
