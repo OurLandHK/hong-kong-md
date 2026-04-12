@@ -1,5 +1,5 @@
 {
-  "name": "hongkong-md",
+  "name": "taiwan-md",
   "type": "module",
   "version": "0.0.1",
   "engines": {
@@ -7,13 +7,16 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "prebuild": "node scripts/generate-api.js && node scripts/generate-map-markers.js",
+    "prebuild": "node scripts/core/generate-api.js && node scripts/core/generate-map-markers.js && node scripts/core/build-search-index.mjs && node scripts/core/generate-dashboard-data.js",
     "build": "astro build",
+    "test": "node scripts/core/test-frontmatter.mjs",
+    "test:ci": "node scripts/core/test-frontmatter.mjs --ci",
+    "postbuild": "node scripts/core/post-build-check.mjs",
     "preview": "astro preview",
-    "sync": "bash scripts/sync.sh",
-    "sync:build": "bash scripts/sync.sh && astro build",
-    "check-images": "node scripts/check-images.mjs",
-    "check-links": "bash scripts/check-links.sh",
+    "sync": "bash scripts/core/sync.sh",
+    "sync:build": "bash scripts/core/sync.sh && astro build",
+    "check-images": "node scripts/utils/check-images.mjs",
+    "check-links": "bash scripts/utils/check-links.sh",
     "astro": "astro",
     "format::check": "prettier --check .",
     "format::write": "prettier --write .",
@@ -25,6 +28,7 @@
     "astro": "^6.0.5",
     "gray-matter": "^4.0.3",
     "marked": "^17.0.4",
+    "minisearch": "^7.2.0",
     "rehype-external-links": "^3.0.0",
     "remark-wiki-link": "^2.0.1",
     "unist-util-visit": "^5.1.0"
@@ -32,7 +36,8 @@
   "devDependencies": {
     "husky": "^9.1.7",
     "lint-staged": "^16.4.0",
-    "prettier": "3.8.1",
+    "opencc-js": "^1.0.5",
+    "prettier": "^3.8.1",
     "prettier-plugin-astro": "0.14.1"
   }
 }
