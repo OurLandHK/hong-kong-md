@@ -37,15 +37,19 @@ export const GET: APIRoute = async () => {
       for (const file of files.filter(
         (f) => f.endsWith('.md') && !f.startsWith('_'),
       )) {
-        const { data } = matter(await readFile(join(zhPath, file), 'utf-8'));
-        const name = basename(file, '.md');
-        searchIndex.push({
-          t: data.title || name,
-          d: data.description || '',
-          u: `${base}/${slug}/${name}`,
-          tags: data.tags || [],
-          lang: 'zh-HK',
-        });
+        try {
+          const { data } = matter(await readFile(join(zhPath, file), 'utf-8'));
+          const name = basename(file, '.md');
+          searchIndex.push({
+            t: data.title || name,
+            d: data.description || '',
+            u: `${base}/${slug}/${name}`,
+            tags: data.tags || [],
+            lang: 'zh-HK',
+          });
+        } catch {
+          // YAML parse error, skip this file
+        }
       }
     } catch {}
     // English articles
@@ -55,15 +59,19 @@ export const GET: APIRoute = async () => {
       for (const file of files.filter(
         (f) => f.endsWith('.md') && !f.startsWith('_'),
       )) {
-        const { data } = matter(await readFile(join(enPath, file), 'utf-8'));
-        const name = basename(file, '.md');
-        searchIndex.push({
-          t: data.title || name,
-          d: data.description || '',
-          u: `${base}/en/${slug}/${name}`,
-          tags: data.tags || [],
-          lang: 'en',
-        });
+        try {
+          const { data } = matter(await readFile(join(enPath, file), 'utf-8'));
+          const name = basename(file, '.md');
+          searchIndex.push({
+            t: data.title || name,
+            d: data.description || '',
+            u: `/en/${slug}/${name}`,
+            tags: data.tags || [],
+            lang: 'en',
+          });
+        } catch {
+          // YAML parse error, skip this file
+        }
       }
     } catch {}
   }

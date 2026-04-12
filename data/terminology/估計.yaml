@@ -1,0 +1,34 @@
+id: "probably"
+category: "daily"
+fork_type: "D"
+
+display:
+  hongkong: "估計"
+  taiwan: "大概 / 大約"
+  china: "估計"
+  southeast_asia: ""
+
+english: ""
+
+etymology:
+  origin: "中國口語「估計」=「大概」，台灣的「估計」僅用於正式估算。"
+  hongkong_path: ""
+  taiwan_path: "台灣日常說「大概」「大約」「差不多」，「估計」僅用於正式場合（估計成本、估計人數）。"
+  china_path: "中國日常口語大量使用「估計」代替「大概」：「估計要遲到了」「估計他不來了」。"
+  fork_point: ""
+  fork_cause: "「估計」在中國口語中語義擴大（從正式估算→日常猜測），台灣保留窄義。"
+
+usage:
+  hongkong_formal: true
+  hongkong_casual: true
+  exceptions: ""
+
+status: "stable"
+
+notes: "台灣人聽到「這消息一出，網路估計都要炸鍋了」會覺得很中國。台灣會說「大概」。"
+
+sources:
+  - ""
+
+added: ""
+updated: "2026-03-30"

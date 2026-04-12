@@ -1,5 +1,7 @@
 ---
 title: 'Culture'
+date: 2026-03-23
+tags: [文化, Hub]
 description: '粵劇、東西文化交匯、節慶傳統、廟宇文化'
 date: 2026-03-24
 category: culture

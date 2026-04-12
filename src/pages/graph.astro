@@ -83,13 +83,20 @@ if (allZhArticles.length === 0) {
             const content = await readFile(join(catDir, file), 'utf-8');
             const titleMatch = content.match(/^title:\s*["']?(.+?)["']?\s*$/m);
             const tagsMatch = content.match(/^tags:\s*\[(.+?)\]/m);
+            const subcatMatch = content.match(
+              /^subcategory:\s*["']?(.+?)["']?\s*$/m,
+            );
             const title = titleMatch ? titleMatch[1] : slug;
             const tags = tagsMatch
               ? tagsMatch[1]
                   .split(',')
                   .map((t) => t.trim().replace(/["']/g, ''))
               : [];
-            allZhArticles.push({ id: `${cat}/${slug}`, data: { title, tags } });
+            const subcategory = subcatMatch ? subcatMatch[1] : '';
+            allZhArticles.push({
+              id: `${cat}/${slug}`,
+              data: { title, tags, subcategory },
+            });
           }
         }
       } catch {}
@@ -120,22 +127,7 @@ if (allEnArticles.length === 0) {
 }
 
 // Center node
-nodes.push({
-  id: 'hongkong',
-  label: '🇭🇰 HongKong.md',
-  group: 'center',
-  size: 30,
-});
-
-// SSOT concept node
-nodes.push({
-  id: 'ssot',
-  label: '📐 SSOT\n(Single Source of Truth)',
-  group: 'meta',
-  color: '#8b5cf6',
-  size: 16,
-});
-edges.push({ source: 'hongkong', target: 'ssot' });
+nodes.push({ id: 'taiwan', label: 'Taiwan.md', group: 'center', size: 30 });
 
 // Special nodes
 nodes.push({
@@ -144,7 +136,7 @@ nodes.push({
   group: 'special',
   color: '#6366f1',
   size: 14,
-  url: `${base}/about`,
+  url: '/about',
 });
 nodes.push({
   id: 'contribute',
@@ -152,41 +144,18 @@ nodes.push({
   group: 'special',
   color: '#22c55e',
   size: 14,
-  url: `${base}/contribute`,
+  url: '/contribute',
 });
-nodes.push({
-  id: 'quotes',
-  label: '✨ 看見香港\n引言集',
-  group: 'special',
-  color: '#f59e0b',
-  size: 12,
-  url: `${base}/about`,
-});
-nodes.push({
-  id: 'editorial',
-  label: '📋 編輯方針',
-  group: 'meta',
-  color: '#8b5cf6',
-  size: 10,
-});
-nodes.push({
-  id: 'llms',
-  label: '🤖 AI-Friendly\n(llms.txt)',
-  group: 'meta',
-  color: '#8b5cf6',
-  size: 10,
-});
-edges.push({ source: 'hongkong', target: 'about' });
-edges.push({ source: 'hongkong', target: 'contribute' });
-edges.push({ source: 'about', target: 'quotes' });
-edges.push({ source: 'ssot', target: 'editorial' });
-edges.push({ source: 'ssot', target: 'llms' });
-// SSOT connects to all categories (knowledge/ is the source)
-for (const cat of categories) {
-  edges.push({ source: 'ssot', target: cat });
-}
+edges.push({ source: 'taiwan', target: 'about' });
+edges.push({ source: 'taiwan', target: 'contribute' });
 
 for (const cat of categories) {
+  // Chinese article nodes (filter from pre-fetched collection)
+  const catArticles = allZhArticles.filter((a) => {
+    const parts = a.id.split('/');
+    return parts[0] === cat && !parts[parts.length - 1].startsWith('_');
+  });
+
   // Category node
   nodes.push({
     id: cat,
@@ -194,27 +163,48 @@ for (const cat of categories) {
     group: cat,
     color: categoryColors[cat],
     size: 20,
-    url: `${base}/${cat}`,
+    url: `/${cat}`,
   });
-  edges.push({ source: 'hongkong', target: cat });
+  edges.push({ source: 'taiwan', target: cat });
 
-  // Chinese article nodes (filter from pre-fetched collection)
-  const catArticles = allZhArticles.filter((a) => {
-    const parts = a.id.split('/');
-    return parts[0] === cat && !parts[parts.length - 1].startsWith('_');
-  });
+  // Track subcategories for this category
+  const subcatSet = new Set<string>();
+
   for (const article of catArticles) {
     const slug = article.id.split('/').slice(1).join('/').replace(/\.md$/, '');
     const nodeId = `${cat}/${slug}`;
+    const subcat = article.data.subcategory || '';
+
     nodes.push({
       id: nodeId,
       label: article.data.title,
       group: cat,
       color: categoryColors[cat],
-      size: 10,
-      url: `${base}/${cat}/${encodeURIComponent(slug)}`,
+      size: 8,
+      url: `/${cat}/${encodeURIComponent(slug)}`,
     });
-    edges.push({ source: cat, target: nodeId });
+
+    if (subcat) {
+      // Create subcategory virtual node if not exists
+      const subcatId = `${cat}/__sub__${subcat}`;
+      if (!subcatSet.has(subcat)) {
+        subcatSet.add(subcat);
+        nodes.push({
+          id: subcatId,
+          label: subcat,
+          group: cat,
+          color: categoryColors[cat],
+          size: 5,
+          isSubcategory: true,
+        });
+        edges.push({ source: cat, target: subcatId });
+      }
+      // Article → subcategory
+      edges.push({ source: subcatId, target: nodeId });
+    } else {
+      // No subcategory → connect directly to category
+      edges.push({ source: cat, target: nodeId });
+    }
 
     // Build tag connections
     if (article.data.tags) {
@@ -225,36 +215,21 @@ for (const cat of categories) {
     }
   }
 
-  // English article nodes
-  const enCatArticles = allEnArticles.filter((a) => {
-    const parts = a.id.split('/');
-    return parts[0] === cat && !parts[parts.length - 1].startsWith('_');
-  });
-  for (const article of enCatArticles) {
-    const slug = article.id.split('/').slice(1).join('/').replace(/\.md$/, '');
-    const nodeId = `en/${cat}/${slug}`;
-    nodes.push({
-      id: nodeId,
-      label: `🌐 ${article.data.title}`,
-      group: cat,
-      color: categoryColors[cat],
-      size: 8,
-      url: `${base}/en/${cat}/${slug}`,
-    });
-    edges.push({ source: cat, target: nodeId });
-  }
+  // English article nodes — only show in /en/graph
+  // (removed from zh-HK graph to reduce clutter)
 }
 
-// Cross-category edges via shared tags
+// Cross-category edges via shared tags (max 3 per tag to limit O(n²) explosion)
 for (const [tag, articleIds] of Object.entries(tagMap)) {
   if (articleIds.length >= 2) {
-    for (let i = 0; i < articleIds.length - 1; i++) {
-      for (let j = i + 1; j < articleIds.length; j++) {
-        // Only connect across different categories
+    let count = 0;
+    for (let i = 0; i < articleIds.length - 1 && count < 3; i++) {
+      for (let j = i + 1; j < articleIds.length && count < 3; j++) {
         const catA = articleIds[i].split('/')[0];
         const catB = articleIds[j].split('/')[0];
         if (catA !== catB) {
           edges.push({ source: articleIds[i], target: articleIds[j] });
+          count++;
         }
       }
     }
@@ -334,11 +309,11 @@ for (const [cat, folder] of Object.entries(categoryMapping)) {
 const graphData = JSON.stringify({ nodes, edges });
 ---
 
-<Layout title="🕸️ 知識圖譜 — HongKong.md">
+<Layout title="🕸️ 知識圖譜 — Taiwan.md">
   <main class="graph-page">
     <div class="graph-header">
       <h1>🕸️ 知識圖譜 Knowledge Graph</h1>
-      <p>HongKong.md 的所有知識節點與連結</p>
+      <p>Taiwan.md 的所有知識節點與連結</p>
       <div class="search-box">
         <input
           id="graph-search"
@@ -348,7 +323,6 @@ const graphData = JSON.stringify({ nodes, edges });
         />
         <span id="search-count" class="search-count"></span>
       </div>
-      <a href={import.meta.env.BASE_URL} class="back">← 回首頁</a>
     </div>
     <div id="graph-container"></div>
     <div id="tooltip" class="tooltip"></div>
@@ -358,7 +332,6 @@ const graphData = JSON.stringify({ nodes, edges });
 <script define:vars={{ graphData }}>
   const data = JSON.parse(graphData);
 
-  // Load D3 from CDN
   const script = document.createElement('script');
   script.src = 'https://d3js.org/d3.v7.min.js';
   script.onload = () => initGraph(data);
@@ -379,11 +352,34 @@ const graphData = JSON.stringify({ nodes, edges });
     const g = svg.append('g');
 
     // Zoom
-    svg.call(
-      d3.zoom().on('zoom', (event) => {
-        g.attr('transform', event.transform);
-      }),
-    );
+    const zoomBehavior = d3.zoom().on('zoom', (event) => {
+      g.attr('transform', event.transform);
+    });
+    svg.call(zoomBehavior);
+
+    function zoomToFit() {
+      const bounds = g.node().getBBox();
+      const midX = bounds.x + bounds.width / 2;
+      const midY = bounds.y + bounds.height / 2;
+      const scale =
+        0.85 / Math.max(bounds.width / width, bounds.height / height);
+      svg
+        .transition()
+        .duration(750)
+        .call(
+          zoomBehavior.transform,
+          d3.zoomIdentity
+            .translate(width / 2 - scale * midX, height / 2 - scale * midY)
+            .scale(scale),
+        );
+    }
+
+    // Fix taiwan node at center
+    const taiwanNode = data.nodes.find((n) => n.id === 'taiwan');
+    if (taiwanNode) {
+      taiwanNode.fx = width / 2;
+      taiwanNode.fy = height / 2;
+    }
 
     const simulation = d3
       .forceSimulation(data.nodes)
@@ -393,15 +389,26 @@ const graphData = JSON.stringify({ nodes, edges });
           .forceLink(data.edges)
           .id((d) => d.id)
           .distance((d) => {
-            if (d.source.id === 'hongkong') return 150;
-            return 80;
-          }),
+            if (d.source.id === 'taiwan' || d.target.id === 'taiwan')
+              return 700;
+            // Subcategory ↔ article: tight
+            if (d.source.isSubcategory || d.target.isSubcategory) return 40;
+            // Same group: medium
+            if (
+              d.source.group &&
+              d.target.group &&
+              d.source.group === d.target.group
+            )
+              return 60;
+            return 250;
+          })
+          .strength(1),
       )
-      .force('charge', d3.forceManyBody().strength(-200))
+      .force('charge', d3.forceManyBody().strength(-120))
       .force('center', d3.forceCenter(width / 2, height / 2))
       .force(
         'collision',
-        d3.forceCollide().radius((d) => d.size + 5),
+        d3.forceCollide().radius((d) => d.size + 3),
       );
 
     // Links
@@ -412,7 +419,7 @@ const graphData = JSON.stringify({ nodes, edges });
       .join('line')
       .attr('stroke', '#ddd')
       .attr('stroke-width', 1)
-      .attr('stroke-opacity', 0.6);
+      .attr('stroke-opacity', 0.5);
 
     // Nodes
     const node = g
@@ -421,12 +428,13 @@ const graphData = JSON.stringify({ nodes, edges });
       .data(data.nodes)
       .join('circle')
       .attr('r', (d) => d.size)
-      .attr(
-        'fill',
-        (d) => d.color || (d.group === 'center' ? '#1a1a2e' : '#ccc'),
-      )
-      .attr('stroke', '#fff')
-      .attr('stroke-width', 2)
+      .attr('fill', (d) => {
+        if (d.group === 'center') return '#1a1a2e';
+        if (d.isSubcategory) return d.color + 'cc'; // slightly transparent
+        return d.color || '#ccc';
+      })
+      .attr('stroke', (d) => (d.isSubcategory ? d.color : '#fff'))
+      .attr('stroke-width', (d) => (d.isSubcategory ? 1.5 : 2))
       .attr('cursor', 'pointer')
       .call(
         d3
@@ -442,8 +450,10 @@ const graphData = JSON.stringify({ nodes, edges });
           })
           .on('end', (event, d) => {
             if (!event.active) simulation.alphaTarget(0);
-            d.fx = null;
-            d.fy = null;
+            if (d.id !== 'taiwan') {
+              d.fx = null;
+              d.fy = null;
+            }
           }),
       );
 
@@ -456,72 +466,18 @@ const graphData = JSON.stringify({ nodes, edges });
       .text((d) => d.label)
       .attr('font-size', (d) => {
         if (d.group === 'center') return isCompact ? '14px' : '16px';
-        if (d.size >= 15) return isCompact ? '12px' : '13px';
-        return isCompact ? '11px' : '10px';
+        if (d.size >= 20) return isCompact ? '12px' : '13px';
+        if (d.isSubcategory) return isCompact ? '7px' : '8px';
+        return isCompact ? '9px' : '9px';
       })
-      .attr('font-weight', (d) => (d.size > 15 ? 'bold' : 'normal'))
+      .attr('font-weight', (d) => (d.size >= 14 ? 'bold' : 'normal'))
       .attr('text-anchor', 'middle')
       .attr('dy', (d) => d.size + 14)
       .attr('fill', '#333')
       .attr('filter', 'drop-shadow(0 1px 2px rgba(255,255,255,0.8))')
       .attr('pointer-events', 'none');
 
-    const searchInput = document.getElementById('graph-search');
-    const searchCount = document.getElementById('search-count');
-
-    function applySearch(query) {
-      const normalized = query.trim().toLowerCase();
-
-      if (!normalized) {
-        node.attr('opacity', 1).attr('stroke', '#fff').attr('stroke-width', 2);
-        link.attr('opacity', 0.6);
-        label.attr('opacity', 1);
-        if (searchCount) searchCount.textContent = '';
-        return;
-      }
-
-      const matchedIds = new Set(
-        data.nodes
-          .filter((item) =>
-            String(item.label || '')
-              .toLowerCase()
-              .includes(normalized),
-          )
-          .map((item) => item.id),
-      );
-
-      node
-        .attr('opacity', (item) => (matchedIds.has(item.id) ? 1 : 0.14))
-        .attr('stroke', (item) =>
-          matchedIds.has(item.id) ? '#3b82f6' : '#fff',
-        )
-        .attr('stroke-width', (item) => (matchedIds.has(item.id) ? 3 : 2));
-
-      label.attr('opacity', (item) => (matchedIds.has(item.id) ? 1 : 0.18));
-
-      link.attr('opacity', (item) => {
-        const sourceId =
-          typeof item.source === 'object' ? item.source.id : item.source;
-        const targetId =
-          typeof item.target === 'object' ? item.target.id : item.target;
-        return matchedIds.has(sourceId) || matchedIds.has(targetId)
-          ? 0.75
-          : 0.08;
-      });
-
-      if (searchCount) {
-        searchCount.textContent =
-          matchedIds.size > 0 ? `${matchedIds.size} 個結果` : '無結果';
-      }
-    }
-
-    if (searchInput) {
-      searchInput.addEventListener('input', (event) => {
-        applySearch(event.target.value);
-      });
-    }
-
-    // Click to navigate
+    // Click
     node.on('click', (event, d) => {
       if (d.url) window.location.href = d.url;
     });
@@ -538,11 +494,64 @@ const graphData = JSON.stringify({ nodes, edges });
           .attr('stroke', '#3b82f6')
           .attr('stroke-width', 3);
       })
-      .on('mouseout', (event) => {
+      .on('mouseout', (event, d) => {
         tooltip.style.display = 'none';
-        d3.select(event.target).attr('stroke', '#fff').attr('stroke-width', 2);
+        d3.select(event.target)
+          .attr('stroke', d.isSubcategory ? d.color : '#fff')
+          .attr('stroke-width', d.isSubcategory ? 1.5 : 2);
       });
 
+    // Search
+    const searchInput = document.getElementById('graph-search');
+    const searchCount = document.getElementById('search-count');
+
+    function applySearch(query) {
+      const normalized = query.trim().toLowerCase();
+      if (!normalized) {
+        node
+          .attr('opacity', 1)
+          .attr('stroke', (d) => (d.isSubcategory ? d.color : '#fff'))
+          .attr('stroke-width', (d) => (d.isSubcategory ? 1.5 : 2));
+        link.attr('opacity', 0.5);
+        label.attr('opacity', 1);
+        if (searchCount) searchCount.textContent = '';
+        return;
+      }
+
+      const matchedIds = new Set(
+        data.nodes
+          .filter((n) =>
+            String(n.label || '')
+              .toLowerCase()
+              .includes(normalized),
+          )
+          .map((n) => n.id),
+      );
+
+      node
+        .attr('opacity', (d) => (matchedIds.has(d.id) ? 1 : 0.12))
+        .attr('stroke', (d) => (matchedIds.has(d.id) ? '#3b82f6' : '#fff'))
+        .attr('stroke-width', (d) => (matchedIds.has(d.id) ? 3 : 2));
+      label.attr('opacity', (d) => (matchedIds.has(d.id) ? 1 : 0.15));
+      link.attr('opacity', (d) => {
+        const s = typeof d.source === 'object' ? d.source.id : d.source;
+        const t = typeof d.target === 'object' ? d.target.id : d.target;
+        return matchedIds.has(s) || matchedIds.has(t) ? 0.75 : 0.06;
+      });
+
+      if (searchCount) {
+        searchCount.textContent =
+          matchedIds.size > 0 ? `${matchedIds.size} 個結果` : '無結果';
+      }
+    }
+
+    if (searchInput) {
+      searchInput.addEventListener('input', (event) =>
+        applySearch(event.target.value),
+      );
+    }
+
+    let ticked = 0;
     simulation.on('tick', () => {
       link
         .attr('x1', (d) => d.source.x)
@@ -551,6 +560,8 @@ const graphData = JSON.stringify({ nodes, edges });
         .attr('y2', (d) => d.target.y);
       node.attr('cx', (d) => d.x).attr('cy', (d) => d.y);
       label.attr('x', (d) => d.x).attr('y', (d) => d.y);
+      ticked++;
+      if (ticked === 100) zoomToFit();
     });
   }
 </script>
@@ -617,11 +628,6 @@ const graphData = JSON.stringify({ nodes, edges });
     font-size: 0.8rem;
     white-space: nowrap;
   }
-  .back {
-    color: #3b82f6;
-    text-decoration: none;
-    font-size: 0.9rem;
-  }
   #graph-container {
     flex: 1;
     background: #fafafa;
@@ -660,11 +666,6 @@ const graphData = JSON.stringify({ nodes, edges });
     }
     #graph-search {
       width: 100%;
-    }
-    .back {
-      margin-left: 0;
-      order: 5;
-      font-size: 0.85rem;
     }
   }
 </style>

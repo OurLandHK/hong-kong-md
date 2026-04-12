@@ -22,16 +22,20 @@ export async function GET(context) {
       ) {
         scanDir(full, file);
       } else if (file.endsWith('.md') && !file.startsWith('_')) {
-        const content = fs.readFileSync(full, 'utf-8');
-        const { data } = matter(content);
-        if (data.title) {
-          articles.push({
-            title: data.title,
-            description: data.description || '',
-            pubDate: data.date ? new Date(data.date) : new Date(),
-            link: `/${(data.category || category).toLowerCase()}/${file.replace('.md', '')}`,
-            category: data.category || category,
-          });
+        try {
+          const content = fs.readFileSync(full, 'utf-8');
+          const { data } = matter(content);
+          if (data.title) {
+            articles.push({
+              title: data.title,
+              description: data.description || '',
+              pubDate: data.date ? new Date(data.date) : new Date(),
+              link: `/${(data.category || category).toLowerCase()}/${file.replace('.md', '')}`,
+              category: data.category || category,
+            });
+          }
+        } catch {
+          // YAML parse error, skip this file
         }
       }
     }

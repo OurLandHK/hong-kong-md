@@ -16,6 +16,15 @@ import {
   type CategoryKey,
 } from '../../../utils/categoryConfig';
 
+const safeMatter = (fileContent: string) => {
+  try {
+    return matter(fileContent);
+  } catch {
+    const stripped = fileContent.replace(/^---\s*\n[\s\S]*?\n---\s*\n/, '');
+    return { data: {}, content: stripped };
+  }
+};
+
 // ── Git helpers ───────────────────────────────────────────────────────────────
 let _gitCache: Map<
   string,
@@ -97,6 +106,15 @@ const categoryMapping: Record<string, string> = {
 
 // ── getStaticPaths ────────────────────────────────────────────────────────────
 export async function getStaticPaths() {
+  const safeMatter = (fileContent: string) => {
+    try {
+      return matter(fileContent);
+    } catch {
+      const stripped = fileContent.replace(/^---\s*\n[\s\S]*?\n---\s*\n/, '');
+      return { data: {}, content: stripped };
+    }
+  };
+
   const _categoryMapping: Record<string, string> = {
     history: 'History',
     geography: 'Geography',
@@ -115,48 +133,50 @@ export async function getStaticPaths() {
   // Build git cache for this function scope
   let __gitCache: Map<
     string,
-    { contributors: string[]; lastModified: string }
+    {
+      contributors: string[];
+      lastModified: string;
+      commitHash: string;
+      revisionCount: number;
+    }
   > | null = null;
   function _buildGitCache() {
     if (__gitCache) return __gitCache;
     __gitCache = new Map();
     try {
       const logOutput = execSync(
-        `git -c core.quotePath=false log --name-only --format="COMMIT_BY:%an" -- "knowledge/en/"`,
+        `git log -z --name-only --format="COMMIT|%H|%aI|%an" -- "knowledge/en/"`,
         { encoding: 'utf-8', maxBuffer: 10 * 1024 * 1024 },
       );
-      let currentAuthor = '';
-      for (const line of logOutput.split('\n')) {
-        if (line.startsWith('COMMIT_BY:')) currentAuthor = line.slice(10);
-        else if (line.startsWith('knowledge/') && line.endsWith('.md')) {
-          const key = resolve(process.cwd(), line);
-          const entry = __gitCache.get(key) || {
-            contributors: [],
-            lastModified: '',
-          };
-          if (!entry.contributors.includes(currentAuthor))
-            entry.contributors.push(currentAuthor);
-          __gitCache.set(key, entry);
-        }
-      }
-      const dateOutput = execSync(
-        `git -c core.quotePath=false log --format="COMMIT_DATE:%aI" --name-only -- "knowledge/en/"`,
-        { encoding: 'utf-8', maxBuffer: 10 * 1024 * 1024 },
-      );
+      let currentHash = '';
       let currentDate = '';
-      const seen = new Set<string>();
-      for (const line of dateOutput.split('\n')) {
-        if (line.startsWith('COMMIT_DATE:')) currentDate = line.slice(12);
-        else if (line.startsWith('knowledge/') && line.endsWith('.md')) {
-          const key = resolve(process.cwd(), line);
-          if (!seen.has(key)) {
-            seen.add(key);
-            const entry = __gitCache.get(key) || {
+      let currentAuthor = '';
+
+      // git log -z: commit headers and filenames are SEPARATE NUL-terminated tokens.
+      for (let token of logOutput.split('\0')) {
+        token = token.replace(/^\n+/, '').trim();
+        if (!token) continue;
+
+        if (token.startsWith('COMMIT|')) {
+          const parts = token.split('|');
+          currentHash = parts[1] || '';
+          currentDate = parts[2] || '';
+          currentAuthor = parts[3] || '';
+        } else if (token.startsWith('knowledge/') && token.endsWith('.md')) {
+          const key = resolve(process.cwd(), token).normalize('NFC');
+          let entry = __gitCache.get(key);
+          if (!entry) {
+            entry = {
               contributors: [],
-              lastModified: '',
+              lastModified: currentDate,
+              commitHash: currentHash,
+              revisionCount: 0,
             };
-            entry.lastModified = currentDate;
             __gitCache.set(key, entry);
+          }
+          entry.revisionCount += 1;
+          if (currentAuthor && !entry.contributors.includes(currentAuthor)) {
+            entry.contributors.push(currentAuthor);
           }
         }
       }
@@ -172,11 +192,16 @@ export async function getStaticPaths() {
       for (const file of files.filter(
         (f) => f.endsWith('.md') && !f.startsWith('_'),
       )) {
-        const filePath = join(folderPath, file);
+        const filePath = join(folderPath, file).normalize('NFC');
         const fileContent = await readFile(filePath, 'utf-8');
-        const { data: frontmatter, content } = matter(fileContent);
+        const { data: frontmatter, content } = safeMatter(fileContent);
         const slug = basename(file, '.md');
-        let gitInfo = { contributors: [] as string[], lastModified: '' };
+        let gitInfo = {
+          contributors: [] as string[],
+          lastModified: '',
+          commitHash: '',
+          revisionCount: 0,
+        };
         try {
           gitInfo = _buildGitCache().get(filePath) || gitInfo;
         } catch {}
@@ -190,10 +215,22 @@ export async function getStaticPaths() {
             lang: 'en',
             contributors: gitInfo.contributors,
             lastModified: gitInfo.lastModified,
+            commitHash: gitInfo.commitHash,
+            revisionCount: gitInfo.revisionCount,
           },
         });
       }
-    } catch {}
+    } catch (err) {
+      console.error(
+        `[en/getStaticPaths] Error processing category "${categorySlug}":`,
+        (err as Error).message,
+      );
+    }
+  }
+  if (paths.length === 0) {
+    throw new Error(
+      '[en/getStaticPaths] Generated 0 paths — all categories failed.',
+    );
   }
   return paths;
 }
@@ -206,6 +243,8 @@ const {
   frontmatter,
   contributors = [],
   lastModified = '',
+  commitHash = '',
+  revisionCount = 0,
 } = Astro.props;
 const { category, slug } = Astro.params;
 const lang = 'en';
@@ -231,7 +270,7 @@ try {
       const articleSlug = basename(file, '.md');
       if (articleSlug === slug) continue;
       const filePath = join(folderPath, file);
-      const { data: fm } = matter(await readFile(filePath, 'utf-8'));
+      const { data: fm } = safeMatter(await readFile(filePath, 'utf-8'));
       relatedArticles.push({
         title: fm.title || articleSlug,
         slug: articleSlug,
@@ -255,7 +294,7 @@ try {
         (f) => f.endsWith('.md') && !f.startsWith('_'),
       )) {
         const articleSlug = basename(file, '.md');
-        const { data: fm } = matter(
+        const { data: fm } = safeMatter(
           await readFile(join(catPath, file), 'utf-8'),
         );
         allArticles.push({
@@ -313,6 +352,7 @@ renderer.image = ({ href, title, text }) => {
 
 const processedContent = marked.parse(resolveWikilinks(content), {
   renderer,
+  breaks: true,
 }) as string;
 
 // ── Reading time ───────────────────────────────────────────────────────────────
@@ -320,7 +360,7 @@ const estimatedReadingTime =
   frontmatter.readingTime ||
   Math.max(1, Math.round(content.replace(/\s+/g, ' ').length / 250));
 
-const articleUrl = `https://hongkong.md/en/${category}/${slug}`;
+const articleUrl = `https://taiwan.md/en/${category}/${slug}`;
 const encodedUrl = encodeURIComponent(articleUrl);
 const encodedTitle = encodeURIComponent(title);
 ---
@@ -442,7 +482,7 @@ const encodedTitle = encodeURIComponent(title);
         <!-- Contribution row -->
         <div class="contribute-row">
           <a
-            href={`https://github.com/OurLandHK/hong-kong-md/edit/main/knowledge/en/${categoryMapping[category as string]}/${slug}.md`}
+            href={`https://github.com/frank890417/taiwan-md/edit/main/knowledge/en/${categoryMapping[category as string]}/${slug}.md`}
             target="_blank"
             rel="noopener noreferrer"
             class="contribute-btn contribute-btn--primary"
@@ -462,7 +502,7 @@ const encodedTitle = encodeURIComponent(title);
             {t('article.editPage', 'en')}
           </a>
           <a
-            href={`https://github.com/OurLandHK/hong-kong-md/issues/new?title=${encodeURIComponent(`Feedback: ${title}`)}`}
+            href={`https://github.com/frank890417/taiwan-md/issues/new?title=${encodeURIComponent(`Feedback: ${title}`)}`}
             target="_blank"
             rel="noopener noreferrer"
             class="contribute-btn contribute-btn--ghost"
@@ -596,10 +636,7 @@ const encodedTitle = encodeURIComponent(title);
             {t('article.backToCategory', 'en')}
             {categoryNameEn}
           </a>
-          <a
-            href={`${import.meta.env.BASE_URL}en`}
-            class="return-btn return-btn--ghost"
-          >
+          <a href="/en" class="return-btn return-btn--ghost">
             <svg
               width="14"
               height="14"
@@ -624,6 +661,8 @@ const encodedTitle = encodeURIComponent(title);
           readingTime={estimatedReadingTime}
           date={frontmatter.date}
           lastModified={lastModified || frontmatter.modified}
+          commitHash={commitHash}
+          revisionCount={revisionCount}
           contributors={contributors}
           category={category}
           categoryName={categoryNameEn}
@@ -715,7 +754,7 @@ const encodedTitle = encodeURIComponent(title);
     <section class="explore-section">
       <div class="explore-inner">
         <div class="section-header">
-          <p class="section-kicker">{t('article.exploreHong Kong', 'en')}</p>
+          <p class="section-kicker">{t('article.exploreTaiwan', 'en')}</p>
           <h2 class="section-title">{t('article.moreAspects', 'en')}</h2>
         </div>
         <div class="explore-grid">
@@ -805,12 +844,12 @@ const encodedTitle = encodeURIComponent(title);
   }
 </script>
 
-<script define:vars={{ allArticles, base: import.meta.env.BASE_URL }}>
+<script define:vars={{ allArticles }}>
   const btn = document.getElementById('randomBtn');
   if (btn && allArticles?.length) {
     btn.addEventListener('click', () => {
       const pick = allArticles[Math.floor(Math.random() * allArticles.length)];
-      window.location.href = base + 'en/' + pick.category + '/' + pick.slug;
+      window.location.href = '/en/' + pick.category + '/' + pick.slug;
     });
   }
 </script>

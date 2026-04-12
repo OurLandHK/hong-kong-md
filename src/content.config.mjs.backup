@@ -21,8 +21,8 @@ const categories = [
 const collections = {};
 
 // Generate collections for each language + category
-for (const lang of ['zh-TW', 'en']) {
-  const prefix = lang === 'zh-TW' ? 'zh-tw' : 'en';
+for (const lang of ['zh-HK', 'en']) {
+  const prefix = lang === 'zh-HK' ? 'zh-tw' : 'en';
   for (const cat of categories) {
     collections[`${prefix}-${cat}`] = defineCollection({
       loader: glob({ pattern: '**/*.md', base: `./src/content/${lang}/${cat}` }),

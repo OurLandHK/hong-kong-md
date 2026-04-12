@@ -1,9 +1,9 @@
 export interface ResourceSite {
-  nameKey: string;
+  nameKey: string; // i18n key, e.g. 'resources.site.president'
   url: string;
   domain: string;
-  descKey?: string;
-  featured?: boolean;
+  descKey?: string; // optional description i18n key (featured sites only)
+  featured?: boolean; // Top 3 featured per chapter
 }
 
 export interface HeroCategory {
@@ -13,6 +13,7 @@ export interface HeroCategory {
   sites: ResourceSite[];
 }
 
+// ─── Hero Mindmap Data ───
 export const heroCategories: HeroCategory[] = [
   {
     id: 'government',
@@ -253,10 +254,11 @@ const transportSites =
 const communitySites =
   heroCategories.find((c) => c.id === 'community')?.sites ?? [];
 
-// Government
+// ─── Chapter 1: Government ───
 export const governmentFiveYuan: ResourceSite[] = govSites.slice(0, 2);
 export const governmentMinistries: ResourceSite[] = govSites.slice(2, 4);
 export const governmentLocalGov: ResourceSite[] = govSites.slice(4);
+
 export const governmentOpenData: ResourceSite[] = [
   {
     nameKey: 'resources.site.datagovhk',
@@ -267,7 +269,7 @@ export const governmentOpenData: ResourceSite[] = [
   },
 ];
 
-// Culture
+// ─── Chapter 2: Culture ───
 export const cultureUniversities: ResourceSite[] = eduSites;
 export const cultureMuseums: ResourceSite[] = cultureSites.filter(
   (s) => s.url.includes('museum') || s.url.includes('mplus'),
@@ -283,7 +285,7 @@ export const cultureParks: ResourceSite[] = [
   },
 ];
 
-// Media
+// ─── Chapter 3: Media ───
 export const mediaMainstream: ResourceSite[] = mediaSites.filter(
   (s) => s.url.includes('scmp') || s.url.includes('rthk'),
 );
@@ -294,7 +296,7 @@ export const mediaNgo: ResourceSite[] = communitySites.filter((s) =>
   s.url.includes('inmediahk'),
 );
 
-// Economy
+// ─── Chapter 4: Economy ───
 export const econCompanies: ResourceSite[] = econSites.filter(
   (s) => s.url.includes('hkex') || s.url.includes('hktdc'),
 );
@@ -312,7 +314,7 @@ export const econFinance: ResourceSite[] = econSites.filter(
   (s) => s.url.includes('hkma') || s.url.includes('investhk'),
 );
 
-// Community
+// ─── Chapter 5: Community ───
 export const communityProjects: ResourceSite[] = communitySites;
 export const communityFood: ResourceSite[] = [
   {
@@ -322,7 +324,7 @@ export const communityFood: ResourceSite[] = [
   },
 ];
 
-// HongKong.md project links
+// ─── HongKong.md Links (footer) ───
 export const hongkongmdLinks: ResourceSite[] = [
   {
     nameKey: 'resources.site.hongkongmd',

@@ -24,7 +24,7 @@ const projects = [
       {
         name: 'NightMarketSwift',
         description:
-          '香港夜市 iOS App，收錄超過 400 個夜市地點，含營業時間與 Google Maps 導航',
+          '台灣夜市 iOS App，收錄超過 400 個夜市地點，含營業時間與 Google Maps 導航',
         url: 'https://github.com/hsiu0305/NightMarketSwift',
         github: 'https://github.com/hsiu0305/NightMarketSwift',
         tags: ['iOS', '夜市', '導航'],
@@ -38,7 +38,7 @@ const projects = [
     items: [
       {
         name: 'g0v 零時政府',
-        description: '香港最大公民科技社群，推動開放政府與資訊透明化',
+        description: '台灣最大公民科技社群，推動開放政府與資訊透明化',
         url: 'https://g0v.tw/',
         github: 'https://github.com/g0v',
         tags: ['開源', '公民', '政府'],
@@ -54,7 +54,7 @@ const projects = [
       },
       {
         name: 'Disfactory 農地違章工廠',
-        description: '公民回報農地上違章工廠的平台，保護香港農地',
+        description: '公民回報農地上違章工廠的平台，保護台灣農地',
         url: 'https://disfactory.tw/',
         github: 'https://github.com/Disfactory',
         tags: ['環境', '農地', '公民回報'],
@@ -68,8 +68,8 @@ const totalProjects = projects.reduce((sum, cat) => sum + cat.items.length, 0);
 ---
 
 <Layout
-  title="社群專案 - HongKong.md"
-  description="精選香港相關的有趣社群開源專案，涵蓋美食地圖、公民科技、交通視覺化等多元領域"
+  title="社群專案 - Taiwan.md"
+  description="精選台灣相關的有趣社群開源專案，涵蓋美食地圖、公民科技、交通視覺化等多元領域"
 >
   <main class="projects-page">
     <div class="container">
@@ -78,8 +78,8 @@ const totalProjects = projects.reduce((sum, cat) => sum + cat.items.length, 0);
         <div class="hero-content">
           <h1 class="hero-title">社群專案</h1>
           <p class="hero-subtitle">
-            精選香港相關的有趣開源專案<br />
-            來自社群的創意與熱情，用程式碼認識香港
+            精選台灣相關的有趣開源專案<br />
+            來自社群的創意與熱情，用程式碼認識台灣
           </p>
           <div class="hero-stats">
             <span class="stat">{projects.length} 個分類</span>
@@ -91,7 +91,7 @@ const totalProjects = projects.reduce((sum, cat) => sum + cat.items.length, 0);
 
       <!-- Breadcrumb -->
       <nav class="breadcrumb">
-        <a href={import.meta.env.BASE_URL}>首頁</a>
+        <a href="/">首頁</a>
         <span class="separator">›</span>
         <span class="current">社群專案</span>
       </nav>
@@ -173,19 +173,17 @@ const totalProjects = projects.reduce((sum, cat) => sum + cat.items.length, 0);
       <!-- Call to Action -->
       <section class="cta-section">
         <h2>有推薦的專案嗎？</h2>
-        <p>歡迎透過 GitHub Issue 或 PR 推薦更多香港相關的有趣專案！</p>
+        <p>歡迎透過 GitHub Issue 或 PR 推薦更多台灣相關的有趣專案！</p>
         <div class="cta-buttons">
           <a
-            href="https://github.com/OurLandHK/hong-kong-md/issues"
+            href="https://github.com/frank890417/taiwan-md/issues"
             target="_blank"
             rel="noopener noreferrer"
             class="btn-primary"
           >
             提交推薦
           </a>
-          <a href={import.meta.env.BASE_URL} class="btn-secondary">
-            ← 返回首頁
-          </a>
+          <a href="/" class="btn-secondary"> ← 返回首頁 </a>
         </div>
       </section>
     </div>

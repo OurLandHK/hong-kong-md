@@ -6,7 +6,7 @@ const baseContentSchema = z.object({
   description: z.string(),
   date: z.coerce.date(),
   tags: z.array(z.string()).default([]),
-  author: z.string().optional().default('HongKong.md Contributors'),
+  author: z.string().optional().default('Taiwan.md Contributors'),
   difficulty: z
     .enum(['beginner', 'intermediate', 'advanced'])
     .optional()
@@ -20,10 +20,11 @@ const baseContentSchema = z.object({
   lastUpdated: z.coerce.date().optional(),
   relatedTopics: z.array(z.string()).optional().default([]),
   sources: z.array(z.string()).optional().default([]),
+  subcategory: z.string().optional().default(''),
 });
 
 // 中文內容 collection
-const zhHKCollection = defineCollection({
+const zhTWCollection = defineCollection({
   type: 'content',
   schema: baseContentSchema.extend({
     // 中文特有欄位
@@ -47,12 +48,12 @@ const enCollection = defineCollection({
 
 // 導出 collections
 export const collections = {
-  'zh-HK': zhHKCollection,
+  'zh-HK': zhTWCollection,
   en: enCollection,
 };
 
 // Type exports for TypeScript support
-export type ZhHKContent = z.infer<typeof baseContentSchema> & {
+export type ZhTWContent = z.infer<typeof baseContentSchema> & {
   originalTitle?: string;
   alternativeNames?: string[];
 };

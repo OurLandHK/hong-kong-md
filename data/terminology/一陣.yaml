@@ -1,0 +1,34 @@
+id: "a-moment"
+category: "daily"
+fork_type: "B"
+
+display:
+  hongkong: "一陣"
+  taiwan: "一下"
+  china: "一會兒"
+  southeast_asia: ""
+
+english: ""
+
+etymology:
+  origin: ""
+  hongkong_path: ""
+  taiwan_path: ""
+  china_path: ""
+  fork_point: ""
+  fork_cause: ""
+
+usage:
+  hongkong_formal: true
+  hongkong_casual: true
+  exceptions: ""
+
+status: "stable"
+
+notes: "台灣口語「一下」vs 中國「一會兒」（短暫時間）"
+
+sources:
+  - "兩岸口語差異"
+
+added: "2026-03-30"
+updated: "2026-04-12"

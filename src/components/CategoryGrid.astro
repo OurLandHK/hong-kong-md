@@ -159,6 +159,7 @@ const categories = [
             data-color={category.color}
             aria-label={`${t('CategoryGrid.aria-explore')} ${category.name}${t('CategoryGrid.aria-explore-suffix')}`}
           >
+            <div class="category-gradient" />
             <div class="category-header">
               {category.cover ? (
                 <img
@@ -175,21 +176,25 @@ const categories = [
               >
                 {category.icon}
               </div>
-              <div class="category-gradient" />
-              <div class="article-badge">
-                <span class="article-count">{count}</span>
-                <span class="article-label">
-                  {count > 1
-                    ? t('CategoryGrid.articles')
-                    : t('CategoryGrid.article')}
-                </span>
-              </div>
             </div>
             <div class="category-body">
-              <h3 class="category-name">{category.name}</h3>
+              <div class="card-title-row">
+                <h3 class="category-name">{category.name}</h3>
+                <span class="card-meta">
+                  <span class="card-count">{count}</span>{' '}
+                  <span class="card-label">
+                    {count > 1
+                      ? t('CategoryGrid.articles')
+                      : t('CategoryGrid.article')}
+                  </span>
+                </span>
+              </div>
               <p class="category-description">{category.description}</p>
               <div class="category-footer">
-                <span class="explore-link">{`${t('CategoryGrid.explore')}→`}</span>
+                <span class="explore-link">
+                  {t('CategoryGrid.explore')}
+                  <span class="cta-arrow">→</span>
+                </span>
               </div>
             </div>
           </a>
@@ -201,16 +206,59 @@ const categories = [
 
 <style>
   .category-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    gap: 1.5rem;
+    columns: 3;
+    column-gap: 1.5rem;
     margin: 3rem auto;
     max-width: var(--container-wide);
-    padding: 0;
+    padding: 0 clamp(1.5rem, 5vw, 5rem);
   }
 
+  .category-grid article {
+    break-inside: avoid;
+    margin-bottom: 1.5rem;
+    display: flex;
+  }
+
+  /* Varied image heights to create natural waterfall rhythm */
+  .category-grid article:nth-child(1) .category-header {
+    height: 200px;
+  } /* history - tall */
+  .category-grid article:nth-child(2) .category-header {
+    height: 110px;
+  } /* geography - short */
+  .category-grid article:nth-child(3) .category-header {
+    height: 160px;
+  } /* culture - medium */
+  .category-grid article:nth-child(4) .category-header {
+    height: 185px;
+  } /* food - tall */
+  .category-grid article:nth-child(5) .category-header {
+    height: 105px;
+  } /* art - short */
+  .category-grid article:nth-child(6) .category-header {
+    height: 165px;
+  } /* music - medium */
+  .category-grid article:nth-child(7) .category-header {
+    height: 115px;
+  } /* technology - short */
+  .category-grid article:nth-child(8) .category-header {
+    height: 195px;
+  } /* nature - tall */
+  .category-grid article:nth-child(9) .category-header {
+    height: 150px;
+  } /* economy - medium */
+  .category-grid article:nth-child(10) .category-header {
+    height: 175px;
+  } /* people - tall */
+  .category-grid article:nth-child(11) .category-header {
+    height: 108px;
+  } /* society - short */
+  .category-grid article:nth-child(12) .category-header {
+    height: 155px;
+  } /* lifestyle - medium */
+
   .category-card {
-    background: rgba(255, 255, 255, 0.92);
+    background: rgba(255, 255, 255, 0.98);
     border: 1px solid rgba(226, 232, 240, 0.9);
     border-radius: 24px;
     text-decoration: none;
@@ -224,18 +272,20 @@ const categories = [
     position: relative;
     display: flex;
     flex-direction: column;
-    min-height: 292px;
-    backdrop-filter: blur(10px);
+    width: 100%;
+    /* backdrop-filter: blur(10px); — removed: caused ghost blur artifacts on some GPUs, bleeding into sections below (reported 2026-03-29) */
   }
 
   .category-card:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 20px 45px rgba(15, 23, 42, 0.1);
-    border-color: rgba(148, 163, 184, 0.4);
+    transform: translateY(-6px);
+    box-shadow:
+      0 24px 50px rgba(15, 23, 42, 0.18),
+      0 8px 16px rgba(0, 0, 0, 0.06);
+    border-color: rgba(148, 163, 184, 0.5);
   }
 
   .category-card:hover .category-gradient {
-    opacity: 0.2;
+    opacity: 0.35;
   }
 
   .category-card:hover .category-icon {
@@ -248,6 +298,7 @@ const categories = [
 
   .category-header {
     position: relative;
+    z-index: 1;
     height: 136px;
     display: flex;
     align-items: center;
@@ -272,33 +323,51 @@ const categories = [
     left: 0;
     right: 0;
     bottom: 0;
-    opacity: 0.12;
-    transition: opacity 0.4s ease;
+    opacity: 1;
+    z-index: 0;
+    mask-image: linear-gradient(
+      to bottom,
+      rgba(0, 0, 0, 0.15) 0%,
+      rgba(0, 0, 0, 0) 70%
+    );
+    -webkit-mask-image: linear-gradient(
+      to bottom,
+      rgba(0, 0, 0, 0.15) 0%,
+      rgba(0, 0, 0, 0) 70%
+    );
   }
 
-  /* 文章數量 badge */
-  .article-badge {
-    position: absolute;
-    top: 1rem;
-    right: 1rem;
-    background: rgba(255, 255, 255, 0.95);
-    backdrop-filter: blur(10px);
-    border-radius: 999px;
-    padding: 0.5rem 0.75rem;
+  /* Article count — TopicCard style */
+  .card-title-row {
     display: flex;
-    align-items: center;
-    gap: 0.25rem;
-    font-size: 0.8rem;
-    font-weight: 600;
-    color: #374151;
-    box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
-    border: 1px solid rgba(255, 255, 255, 0.3);
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
   }
 
-  .article-count {
-    color: #dc2626;
-    font-weight: 700;
-    font-size: 0.9rem;
+  .card-meta {
+    display: flex;
+    align-items: baseline;
+    gap: 0.2rem;
+    flex-shrink: 0;
+  }
+
+  .card-count {
+    font-family: 'Noto Serif TC', 'Georgia', serif;
+    font-size: 1.1rem;
+    font-weight: 600;
+    line-height: 1;
+    color: #a8634a;
+    letter-spacing: -0.01em;
+  }
+
+  .card-label {
+    font-family: var(--font-interface, 'Noto Sans TC', sans-serif);
+    font-size: 0.7rem;
+    color: #a8634a;
+    font-weight: 500;
+    letter-spacing: 0.03em;
   }
 
   /* Color gradients for each category */
@@ -361,7 +430,13 @@ const categories = [
     transition: transform 0.28s ease;
   }
 
+  .category-card:hover .category-icon {
+    transform: scale(1.04);
+  }
+
   .category-body {
+    position: relative;
+    z-index: 1;
     padding: 1.35rem 1.35rem 1.25rem;
     flex: 1;
     display: flex;
@@ -369,19 +444,30 @@ const categories = [
   }
 
   .category-name {
-    font-size: 1.35rem;
-    font-weight: 700;
+    font-family: var(--font-title, 'Noto Serif TC', serif);
+    font-size: 1.6rem;
+    font-weight: 800;
     margin-bottom: 0.6rem;
-    color: #1f2937;
+    color: #1a3c34;
     line-height: 1.25;
+    letter-spacing: -0.02em;
+    transition: color 0.25s ease;
+  }
+
+  .category-card:hover .category-name {
+    color: #006d77;
   }
 
   .category-description {
-    color: #64748b;
-    font-size: 0.96rem;
+    color: #4a6560;
+    font-size: 0.93rem;
     line-height: 1.7;
     margin-bottom: 1.1rem;
     flex: 1;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
   }
 
   .category-footer {
@@ -391,24 +477,33 @@ const categories = [
   }
 
   .explore-link {
-    color: #2563eb;
+    color: #006d77;
     font-weight: 600;
-    font-size: 0.9rem;
-    opacity: 1;
-    transform: none;
+    font-size: 0.875rem;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
     transition: color 0.2s ease;
   }
 
-  @media (max-width: 1200px) {
+  .cta-arrow {
+    display: inline-block;
+    transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .category-card:hover .cta-arrow {
+    transform: translateX(4px);
+  }
+
+  @media (max-width: 1024px) {
     .category-grid {
-      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      columns: 2;
     }
   }
 
   @media (max-width: 768px) {
     .category-grid {
-      grid-template-columns: 1fr;
-      gap: 1rem;
+      columns: 1;
       margin: 2rem 1rem;
     }
 
@@ -432,9 +527,8 @@ const categories = [
       font-size: 0.9rem;
     }
 
-    .article-badge {
-      padding: 0.4rem 0.6rem;
-      font-size: 0.75rem;
+    .card-count {
+      font-size: 1.6rem;
     }
   }
 </style>

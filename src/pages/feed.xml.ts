@@ -2,7 +2,7 @@ import { readdir, readFile } from 'fs/promises';
 import { resolve, join, basename } from 'path';
 import matter from 'gray-matter';
 
-// RSS Feed generation for HongKong.md
+// RSS Feed generation for Taiwan.md
 export async function GET() {
   const siteUrl = 'https://ourlandhk.github.io/hong-kong-md';
 

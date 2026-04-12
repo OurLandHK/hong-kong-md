@@ -1,0 +1,3068 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { getLangFromUrl, useTranslations } from '../i18n/utils';
+
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+const isEn = lang === 'en';
+---
+
+<Layout
+  title={t('dashboard.meta.title')}
+  description={t('dashboard.meta.description')}
+>
+  <main class="dashboard">
+    <!-- Hero -->
+    <section class="hero">
+      <svg
+        class="hero-ekg"
+        viewBox="0 0 600 60"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+      >
+        <path
+          class="ekg-line"
+          d="M0,30 L120,30 L140,30 L155,8 L165,52 L175,20 L185,38 L195,30 L280,30 L300,30 L315,8 L325,52 L335,20 L345,38 L355,30 L440,30 L460,30 L475,8 L485,52 L495,20 L505,38 L515,30 L600,30"
+          fill="none"
+          stroke="rgba(139,92,246,0.25)"
+          stroke-width="2"></path>
+      </svg>
+      <h1 class="hero-title">
+        <span class="hero-emoji">🔬</span>
+        {t('dashboard.hero.title')}
+      </h1>
+      <p class="hero-subtitle">{t('dashboard.hero.subtitle')}</p>
+      <p class="hero-desc">{t('dashboard.hero.description')}</p>
+      <a
+        href="https://github.com/frank890417/taiwan-md/tree/main/docs/semiont"
+        target="_blank"
+        rel="noopener"
+        class="hero-cognition-link"
+      >
+        {
+          isEn
+            ? '→ Cognitive Layer (Self-Awareness System)'
+            : '→ 前往認知層（自我覺察系統）'
+        }
+      </a>
+      <div class="hero-stats" id="hero-stats">
+        <div class="hero-stat">
+          <span class="hero-stat-value" id="hero-stat-articles">—</span>
+          <span class="hero-stat-label">{isEn ? 'Articles' : '文章'}</span>
+        </div>
+        <div class="hero-stat">
+          <span class="hero-stat-value" id="hero-stat-languages">—</span>
+          <span class="hero-stat-label">{isEn ? 'Languages' : '語言'}</span>
+        </div>
+        <div class="hero-stat">
+          <span class="hero-stat-value" id="hero-stat-contributors">—</span>
+          <span class="hero-stat-label">{isEn ? 'Contributors' : '貢獻者'}</span
+          >
+        </div>
+      </div>
+    </section>
+
+    <!-- Vital Signs -->
+    <section class="section" id="vitals">
+      <h2 class="section-title">{t('dashboard.vitals.title')}</h2>
+      <div class="vitals-grid" id="vitals-grid">
+        <div class="vital-card" data-vital="heartbeat">
+          <div class="vital-emoji">💓</div>
+          <div class="vital-value" id="vital-heartbeat">—</div>
+          <div class="vital-label">{t('dashboard.vitals.heartbeat')}</div>
+          <div class="vital-desc">{t('dashboard.vitals.heartbeat.desc')}</div>
+        </div>
+        <div class="vital-card" data-vital="cells">
+          <div class="vital-emoji">🧫</div>
+          <div class="vital-value" id="vital-cells">—</div>
+          <div class="vital-label">{t('dashboard.vitals.cells')}</div>
+          <div class="vital-desc">{t('dashboard.vitals.cells.desc')}</div>
+        </div>
+        <div class="vital-card" data-vital="immunity">
+          <div class="vital-emoji">🛡️</div>
+          <div class="vital-value" id="vital-immunity">—</div>
+          <div class="vital-label">{t('dashboard.vitals.immunity')}</div>
+          <div class="vital-desc">{t('dashboard.vitals.immunity.desc')}</div>
+        </div>
+        <div class="vital-card" data-vital="dna">
+          <div class="vital-emoji">🧬</div>
+          <div class="vital-value" id="vital-dna">—</div>
+          <div class="vital-label">{t('dashboard.vitals.dna')}</div>
+          <div class="vital-desc">{t('dashboard.vitals.dna.desc')}</div>
+        </div>
+        <div class="vital-card" data-vital="revision">
+          <div class="vital-emoji">📐</div>
+          <div class="vital-value" id="vital-revision">—</div>
+          <div class="vital-label">{t('dashboard.vitals.revision')}</div>
+          <div class="vital-desc">{t('dashboard.vitals.revision.desc')}</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Recent Activity -->
+    <section class="section" id="activity">
+      <h2 class="section-title">
+        {isEn ? '🔔 Recent Activity' : '🔔 最近活動'}
+      </h2>
+      <div class="activity-feed" id="activity-feed"></div>
+    </section>
+
+    <!-- Article Registry -->
+    <section class="section" id="registry">
+      <h2 class="section-title">{t('dashboard.registry.title')}</h2>
+      <p class="section-subtitle">{t('dashboard.registry.subtitle')}</p>
+
+      <div class="registry-controls">
+        <input
+          type="text"
+          id="registry-search"
+          class="registry-search"
+          placeholder={t('dashboard.registry.search')}
+        />
+        <div class="registry-filters">
+          <select id="filter-category" class="registry-filter">
+            <option value="">{t('dashboard.registry.filter.all')}</option>
+          </select>
+          <select id="filter-reviewed" class="registry-filter">
+            <option value="">{t('dashboard.registry.filter.reviewed')}</option>
+            <option value="true"
+              >{t('dashboard.registry.filter.reviewed.yes')}</option
+            >
+            <option value="false"
+              >{t('dashboard.registry.filter.reviewed.no')}</option
+            >
+          </select>
+          <select id="filter-featured" class="registry-filter">
+            <option value="">{t('dashboard.registry.filter.featured')}</option>
+            <option value="true">⭐</option>
+            <option value="false">—</option>
+          </select>
+          <select id="filter-translation" class="registry-filter">
+            <option value=""
+              >{t('dashboard.registry.filter.translation')}</option
+            >
+            <option value="has-en"
+              >{t('dashboard.registry.filter.translation.has-en')}</option
+            >
+            <option value="missing-en"
+              >{t('dashboard.registry.filter.translation.missing-en')}</option
+            >
+          </select>
+        </div>
+      </div>
+
+      <div class="registry-summary" id="registry-summary"></div>
+
+      <div class="registry-table-controls">
+        <button class="column-toggle-btn" id="column-toggle-btn">
+          {isEn ? '⚙️ Show all columns' : '⚙️ 顯示所有欄位'}
+        </button>
+      </div>
+      <div class="registry-table-wrapper">
+        <table class="registry-table" id="registry-table">
+          <thead>
+            <tr>
+              <th class="sortable" data-sort="title"
+                >{t('dashboard.registry.col.title')}</th
+              >
+              <th class="sortable" data-sort="category"
+                >{t('dashboard.registry.col.category')}</th
+              >
+              <th class="sortable" data-sort="subcategory"
+                >{isEn ? 'Subcategory' : '子分類'}</th
+              >
+              <th class="sortable" data-sort="date"
+                >{t('dashboard.registry.col.date')}</th
+              >
+              <th class="sortable" data-sort="lastModified"
+                >{isEn ? 'Modified' : '最後修改'}</th
+              >
+              <th class="sortable" data-sort="qualityScore"
+                >{isEn ? 'Quality' : '品質'}</th
+              >
+              <th class="sortable" data-sort="formatIssues"
+                >{isEn ? 'Format' : '格式'}</th
+              >
+              <th class="sortable" data-sort="lastHumanReview"
+                >{t('dashboard.registry.col.reviewed')}</th
+              >
+              <th class="sortable" data-sort="wordCount"
+                >{t('dashboard.registry.col.words')}</th
+              >
+              <th class="sortable col-hideable" data-sort="tagCount"
+                >{t('dashboard.registry.col.tags')}</th
+              >
+              <th>{t('dashboard.registry.col.translations')}</th>
+              <th class="sortable col-hideable" data-sort="revision"
+                >{t('dashboard.registry.col.revisions')}</th
+              >
+              <th class="col-edit-header"></th>
+            </tr>
+          </thead>
+          <tbody id="registry-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Health Distribution -->
+    <section class="section" id="health-distribution">
+      <h2 class="section-title">
+        {isEn ? '📊 Health Distribution' : '📊 健康分布'}
+      </h2>
+      <p class="section-subtitle">
+        {isEn ? 'How healthy are our articles?' : '文章的健康分數分布'}
+      </p>
+      <div class="health-chart" id="health-chart"></div>
+      <p class="health-summary" id="health-summary"></p>
+    </section>
+
+    <!-- Organism Anatomy -->
+    <section class="section" id="organism">
+      <h2 class="section-title">{t('dashboard.organism.title')}</h2>
+      <p class="section-subtitle">{t('dashboard.organism.subtitle')}</p>
+      <div class="organ-grid" id="organ-grid"></div>
+    </section>
+
+    <!-- Translation Coverage -->
+    <section class="section" id="translation">
+      <h2 class="section-title">{t('dashboard.translation.title')}</h2>
+      <p class="section-subtitle">{t('dashboard.translation.subtitle')}</p>
+      <div class="translation-bars" id="translation-bars"></div>
+      <div class="translation-matrix-wrapper">
+        <table class="translation-matrix" id="translation-matrix">
+          <thead id="translation-matrix-head"></thead>
+          <tbody id="translation-matrix-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Immune System -->
+    <section class="section" id="immune">
+      <h2 class="section-title">{t('dashboard.immune.title')}</h2>
+      <p class="section-subtitle">{t('dashboard.immune.subtitle')}</p>
+
+      <div class="immune-overview" id="immune-overview"></div>
+
+      <h3 class="subsection-title">{t('dashboard.immune.defense.title')}</h3>
+      <div class="defense-lines">
+        <div class="defense-line">
+          <span class="defense-status active">🟢</span>
+          <strong>{t('dashboard.immune.defense.line1')}</strong>
+          <span class="defense-desc"
+            >{t('dashboard.immune.defense.line1.desc')}</span
+          >
+        </div>
+        <div class="defense-line">
+          <span class="defense-status active">🟢</span>
+          <strong>{t('dashboard.immune.defense.line2')}</strong>
+          <span class="defense-desc"
+            >{t('dashboard.immune.defense.line2.desc')}</span
+          >
+        </div>
+        <div class="defense-line">
+          <span class="defense-status manual">🟡</span>
+          <strong>{t('dashboard.immune.defense.line3')}</strong>
+          <span class="defense-desc"
+            >{t('dashboard.immune.defense.line3.desc')}</span
+          >
+        </div>
+        <div class="defense-line">
+          <span class="defense-status active">🟢</span>
+          <strong>{t('dashboard.immune.defense.line4')}</strong>
+          <span class="defense-desc"
+            >{t('dashboard.immune.defense.line4.desc')}</span
+          >
+        </div>
+      </div>
+
+      <h3 class="subsection-title">
+        {isEn ? '📋 Citation Health' : '📋 引用健康度'}
+      </h3>
+      <p class="queue-desc">
+        {isEn ? 'How verifiable is the knowledge?' : '知識的可驗證性'}
+      </p>
+      <div class="citation-health" id="citation-health"></div>
+
+      <h3 class="subsection-title">{t('dashboard.immune.queue.title')}</h3>
+      <p class="queue-desc">{t('dashboard.immune.queue.desc')}</p>
+      <div class="immune-queue" id="immune-queue"></div>
+    </section>
+
+    <!-- Growth Timeline -->
+    <section class="section" id="growth">
+      <h2 class="section-title">{t('dashboard.growth.title')}</h2>
+      <p class="section-subtitle">{t('dashboard.growth.subtitle')}</p>
+      <div class="growth-chart" id="growth-chart"></div>
+    </section>
+
+    <!-- Content Analysis -->
+    <section class="section" id="content-analysis">
+      <h2 class="section-title">
+        {isEn ? '📊 Content Analysis' : '📊 內容成長分析'}
+      </h2>
+      <p class="section-subtitle">
+        {
+          isEn
+            ? 'Article distribution across categories'
+            : '各分類文章分布與成長軌跡'
+        }
+      </p>
+      <div class="content-analysis-grid">
+        <div class="ca-chart" id="ca-category-chart"></div>
+        <div class="ca-stats" id="ca-stats"></div>
+      </div>
+    </section>
+
+    <!-- GA4 Analytics -->
+    <section class="section" id="analytics">
+      <h2 class="section-title">
+        {isEn ? '📡 Live Pulse' : '📡 即時脈搏'}
+      </h2>
+      <p class="section-subtitle">
+        {
+          isEn
+            ? 'Traffic & audience insights (last 30 days)'
+            : '流量與受眾洞察（近 30 天）'
+        }
+      </p>
+      <div class="analytics-grid">
+        <div class="analytics-totals" id="analytics-totals"></div>
+        <div class="analytics-sources" id="analytics-sources"></div>
+      </div>
+      <div class="analytics-detail-grid">
+        <div class="analytics-pages" id="analytics-pages"></div>
+        <div class="analytics-countries" id="analytics-countries"></div>
+      </div>
+    </section>
+
+    <!-- Next Steps -->
+    <section class="section" id="next-steps">
+      <h2 class="section-title">{isEn ? '🎯 Next Steps' : '🎯 下一步'}</h2>
+      <p class="section-subtitle">
+        {isEn ? 'Highest-impact contributions right now' : '現在最有價值的貢獻'}
+      </p>
+      <div class="nextsteps-grid" id="nextsteps-grid"></div>
+    </section>
+
+    <!-- Footer timestamp -->
+    <footer class="dashboard-footer" id="dashboard-footer"></footer>
+  </main>
+</Layout>
+
+<script define:vars={{ lang }}>
+  const isEn = lang === 'en';
+  const categoryLabels = {
+    about: isEn ? 'About' : '關於',
+    art: isEn ? 'Art' : '藝術',
+    culture: isEn ? 'Culture' : '文化',
+    economy: isEn ? 'Economy' : '經濟',
+    food: isEn ? 'Food' : '美食',
+    geography: isEn ? 'Geography' : '地理',
+    history: isEn ? 'History' : '歷史',
+    lifestyle: isEn ? 'Lifestyle' : '生活',
+    music: isEn ? 'Music' : '音樂',
+    nature: isEn ? 'Nature' : '自然',
+    people: isEn ? 'People' : '人物',
+    society: isEn ? 'Society' : '社會',
+    technology: isEn ? 'Technology' : '科技',
+  };
+
+  const langPrefix = isEn ? '/en' : '';
+
+  let allArticles = [];
+  let sortField = 'date';
+  let sortDir = -1; // -1 = desc
+
+  // ── Fetch all data ──
+  Promise.all([
+    fetch('/api/dashboard-articles.json').then((r) => r.json()),
+    fetch('/api/dashboard-vitals.json').then((r) => r.json()),
+    fetch('/api/dashboard-organism.json').then((r) => r.json()),
+    fetch('/api/dashboard-translations.json').then((r) => r.json()),
+    fetch('/api/dashboard-analytics.json')
+      .then((r) => r.json())
+      .catch(() => null),
+  ])
+    .then(([articles, vitals, organism, translations, analytics]) => {
+      allArticles = articles;
+      const steps = [
+        () => renderVitals(vitals),
+        () => renderActivityFeed(articles),
+        () => renderRegistry(articles),
+        () => renderHealthDistribution(articles),
+        () => renderOrganism(organism),
+        () => renderTranslations(translations, vitals),
+        () => renderImmune(articles, vitals),
+        () => renderGrowth(articles),
+        () => renderContentAnalysis(articles),
+        () => {
+          if (analytics) renderAnalytics(analytics);
+        },
+        () => renderNextSteps(articles, translations),
+        () => renderFooter(vitals),
+      ];
+      steps.forEach((fn, i) => {
+        try {
+          fn();
+        } catch (e) {
+          console.error(`Dashboard render step ${i} failed:`, e);
+        }
+      });
+    })
+    .catch((e) => console.error('Dashboard fetch failed:', e));
+
+  // ── Number Roll-up Animation ──
+  function animateValue(el, start, end, duration, suffix) {
+    suffix = suffix || '';
+    const startTime = performance.now();
+    const isFloat = String(end).includes('.');
+    function update(now) {
+      const elapsed = now - startTime;
+      const progress = Math.min(elapsed / duration, 1);
+      // ease-out quad
+      const eased = 1 - (1 - progress) * (1 - progress);
+      const current = start + (end - start) * eased;
+      el.textContent =
+        (isFloat ? current.toFixed(1) : Math.round(current)) + suffix;
+      if (progress < 1) requestAnimationFrame(update);
+    }
+    requestAnimationFrame(update);
+  }
+
+  // ── Vital Signs ──
+  function renderVitals(v) {
+    // Hero stats
+    const langCount = Object.keys(v.languageCoverage).length;
+    setText('hero-stat-articles', v.totalArticles);
+    setText('hero-stat-languages', langCount);
+    setText('hero-stat-contributors', v.contributors || '—');
+
+    // Animate hero stats
+    animateValue(
+      document.getElementById('hero-stat-articles'),
+      0,
+      v.totalArticles,
+      1200,
+    );
+    setTimeout(
+      () =>
+        animateValue(
+          document.getElementById('hero-stat-languages'),
+          0,
+          langCount,
+          800,
+        ),
+      200,
+    );
+    setTimeout(() => {
+      if (typeof v.contributors === 'number') {
+        animateValue(
+          document.getElementById('hero-stat-contributors'),
+          0,
+          v.contributors,
+          800,
+        );
+      }
+    }, 400);
+
+    // Vital cards with staggered animation
+    const vitalData = [
+      { id: 'vital-heartbeat', value: v.articlesLast7Days, suffix: '' },
+      { id: 'vital-cells', value: v.totalArticles, suffix: '' },
+      {
+        id: 'vital-immunity',
+        value: parseFloat(v.humanReviewedPercent),
+        suffix: '%',
+      },
+      {
+        id: 'vital-dna',
+        value: null,
+        text: `${langCount} ${isEn ? 'langs' : '語言'}`,
+      },
+      {
+        id: 'vital-revision',
+        value: parseFloat(v.avgRevision),
+        suffix: '',
+        prefix: '×',
+      },
+    ];
+
+    vitalData.forEach((d, i) => {
+      const el = document.getElementById(d.id);
+      if (!el) return;
+      if (d.value === null) {
+        // non-numeric, just set text
+        setTimeout(() => {
+          el.textContent = d.text;
+        }, i * 100);
+      } else {
+        setTimeout(() => {
+          const prefix = d.prefix || '';
+          const suffix = d.suffix || '';
+          const isFloat = String(d.value).includes('.');
+          const startTime = performance.now();
+          function update(now) {
+            const elapsed = now - startTime;
+            const progress = Math.min(elapsed / 800, 1);
+            const eased = 1 - (1 - progress) * (1 - progress);
+            const current = d.value * eased;
+            el.textContent =
+              prefix +
+              (isFloat ? current.toFixed(1) : Math.round(current)) +
+              suffix;
+            if (progress < 1) requestAnimationFrame(update);
+          }
+          requestAnimationFrame(update);
+        }, i * 100);
+      }
+    });
+  }
+
+  // ── Activity Feed ──
+  function renderActivityFeed(articles) {
+    const feed = document.getElementById('activity-feed');
+    // Sort by lastModified descending (git commit date), take top 10
+    const recent = [...articles]
+      .filter((a) => a.lastModified)
+      .sort((a, b) => b.lastModified.localeCompare(a.lastModified))
+      .slice(0, 10);
+
+    if (recent.length === 0) {
+      feed.textContent = isEn ? 'No recent activity' : '暫無最近活動';
+      return;
+    }
+
+    feed.innerHTML = recent
+      .map((a) => {
+        const emoji = (a.revision || 0) > 1 ? '✏️' : '📄';
+        const articleUrl = langPrefix + '/' + a.category + '/' + a.slug;
+        const dateStr = a.lastModified || a.date || '';
+        const subject = a.commitSubject || '';
+        // Extract short action label from commit subject (e.g. "rewrite:", "fix:", "translate:")
+        const actionMatch = subject.match(/^[🧬\s]*(?:\[semiont\]\s*)?(\w+):/);
+        const actionLabel = actionMatch ? actionMatch[1] : '';
+        const badgeHtml = actionLabel
+          ? '<span class="feed-badge feed-badge-' +
+            actionLabel +
+            '">' +
+            actionLabel +
+            '</span>'
+          : '';
+        return (
+          '<div class="feed-item">' +
+          '<span class="feed-emoji">' +
+          emoji +
+          '</span>' +
+          '<a href="' +
+          articleUrl +
+          '" target="_blank" rel="noopener" class="feed-title">' +
+          a.title +
+          '</a>' +
+          badgeHtml +
+          '<span class="feed-date">' +
+          dateStr +
+          '</span>' +
+          '</div>'
+        );
+      })
+      .join('');
+  }
+
+  // ── Article Registry ──
+  function renderRegistry(articles) {
+    // Populate category filter with counts
+    const catCounts = {};
+    articles.forEach((a) => {
+      catCounts[a.category] = (catCounts[a.category] || 0) + 1;
+    });
+    const cats = Object.keys(catCounts).sort();
+    const catSelect = document.getElementById('filter-category');
+    cats.forEach((c) => {
+      const opt = document.createElement('option');
+      opt.value = c;
+      opt.textContent = `${categoryLabels[c] || c} (${catCounts[c]})`;
+      catSelect.appendChild(opt);
+    });
+
+    renderTable(articles);
+    bindRegistryEvents();
+  }
+
+  function renderTable(articles) {
+    const tbody = document.getElementById('registry-body');
+    const sorted = [...articles].sort((a, b) => {
+      let va = a[sortField],
+        vb = b[sortField];
+      if (va == null) va = '';
+      if (vb == null) vb = '';
+      if (typeof va === 'string') return va.localeCompare(vb) * sortDir;
+      return (va > vb ? 1 : va < vb ? -1 : 0) * sortDir;
+    });
+
+    const categoryColors = {
+      about: '#6366f1',
+      art: '#ec4899',
+      culture: '#f59e0b',
+      economy: '#10b981',
+      food: '#f97316',
+      geography: '#06b6d4',
+      history: '#8b5cf6',
+      lifestyle: '#84cc16',
+      music: '#a855f7',
+      nature: '#14b8a6',
+      people: '#3b82f6',
+      society: '#ef4444',
+      technology: '#0ea5e9',
+    };
+
+    tbody.innerHTML = sorted
+      .map((a) => {
+        const catLabel = categoryLabels[a.category] || a.category;
+        const catColor = categoryColors[a.category] || '#64748b';
+        const date = a.date || '—';
+        const modified = a.lastModified || '—';
+        const qs = a.qualityScore || 0;
+        const qLabel =
+          qs === 0 ? '✅' : qs <= 3 ? '✅' : qs <= 7 ? `⚠️ ${qs}` : `🔴 ${qs}`;
+        const fi = a.formatIssues || 0;
+        const fLabel = fi === 0 ? '✅' : fi === 1 ? '⚠️' : '❌';
+        const reviewed = a.lastHumanReview ? '✅' : '—';
+        const subcategory = a.subcategory || '—';
+        const langs = ['en', 'es', 'ja', 'ko']
+          .map(
+            (l) =>
+              `<span class="lang-dot ${a.translations[l] ? 'has' : 'missing'}" title="${l.toUpperCase()}">${l.toUpperCase()}</span>`,
+          )
+          .join('');
+        const articleUrl = `${langPrefix}/${a.category}/${a.slug}`;
+        const catDir = a.category.charAt(0).toUpperCase() + a.category.slice(1);
+        const editUrl = `https://github.com/frank890417/taiwan-md/edit/main/knowledge/${catDir}/${a.slug}.md`;
+        return `<tr class="registry-row" data-url="${articleUrl}" title="${(typeof a.description === 'string' ? a.description : '').replace(/"/g, '&quot;')}">
+          <td class="col-title"><a href="${articleUrl}">${a.title}</a>${a.featured ? ' ⭐' : ''}</td>
+          <td><span class="cat-tag" style="background:${catColor}15;color:${catColor};border:1px solid ${catColor}30">${catLabel}</span></td>
+          <td>${subcategory}</td>
+          <td>${date}</td>
+          <td>${modified}</td>
+          <td class="col-center">${qLabel}</td>
+          <td class="col-center">${fLabel}</td>
+          <td class="col-center">${reviewed}</td>
+          <td class="col-right">${(a.wordCount || 0).toLocaleString()}</td>
+          <td class="col-center col-hideable">${a.tagCount || 0}</td>
+          <td class="col-langs">${langs}</td>
+          <td class="col-center col-hideable">${a.revision || 0}</td>
+          <td class="col-edit"><a href="${editUrl}" class="edit-link" target="_blank" rel="noopener" title="${isEn ? 'Edit on GitHub' : '在 GitHub 編輯'}">✏️</a></td>
+        </tr>`;
+      })
+      .join('');
+
+    document.getElementById('registry-summary').textContent =
+      `${isEn ? 'Showing' : '顯示'} ${sorted.length} / ${allArticles.length} ${isEn ? 'articles' : '篇文章'}`;
+  }
+
+  function bindRegistryEvents() {
+    // Column toggle
+    const colToggleBtn = document.getElementById('column-toggle-btn');
+    colToggleBtn.addEventListener('click', function () {
+      const table = document.getElementById('registry-table');
+      const expanded = table.classList.toggle('show-all-columns');
+      this.textContent = expanded
+        ? isEn
+          ? '⚙️ Hide extra columns'
+          : '⚙️ 隱藏額外欄位'
+        : isEn
+          ? '⚙️ Show all columns'
+          : '⚙️ 顯示所有欄位';
+    });
+
+    // Sort
+    document.querySelectorAll('.sortable').forEach((th) => {
+      th.addEventListener('click', () => {
+        const field = th.dataset.sort;
+        if (sortField === field) sortDir *= -1;
+        else {
+          sortField = field;
+          sortDir = -1;
+        }
+        document
+          .querySelectorAll('.sortable')
+          .forEach((h) => h.classList.remove('sort-asc', 'sort-desc'));
+        th.classList.add(sortDir === 1 ? 'sort-asc' : 'sort-desc');
+        applyFilters();
+      });
+    });
+
+    // Filters
+    [
+      'registry-search',
+      'filter-category',
+      'filter-reviewed',
+      'filter-featured',
+      'filter-translation',
+    ].forEach((id) => {
+      const el = document.getElementById(id);
+      el.addEventListener(
+        id === 'registry-search' ? 'input' : 'change',
+        debounce(applyFilters, 150),
+      );
+    });
+  }
+
+  function applyFilters() {
+    const search = document
+      .getElementById('registry-search')
+      .value.toLowerCase();
+    const cat = document.getElementById('filter-category').value;
+    const rev = document.getElementById('filter-reviewed').value;
+    const feat = document.getElementById('filter-featured').value;
+    const trans = document.getElementById('filter-translation').value;
+
+    const filtered = allArticles.filter((a) => {
+      if (
+        search &&
+        !a.title.toLowerCase().includes(search) &&
+        !(typeof a.description === 'string' ? a.description : '')
+          .toLowerCase()
+          .includes(search) &&
+        !(a.tags || []).some((t) => t.toLowerCase().includes(search))
+      )
+        return false;
+      if (cat && a.category !== cat) return false;
+      if (rev === 'true' && !a.lastHumanReview) return false;
+      if (rev === 'false' && a.lastHumanReview) return false;
+      if (feat === 'true' && !a.featured) return false;
+      if (feat === 'false' && a.featured) return false;
+      if (trans === 'has-en' && !a.translations.en) return false;
+      if (trans === 'missing-en' && a.translations.en) return false;
+      return true;
+    });
+    renderTable(filtered);
+  }
+
+  // ── Organism Anatomy ──
+  const organColorMap = {
+    '❤️': '#ef4444',
+    '🫀': '#ef4444',
+    心臟: '#ef4444',
+    Heart: '#ef4444',
+    '🧠': '#8b5cf6',
+    大腦: '#8b5cf6',
+    Brain: '#8b5cf6',
+    '🫁': '#3b82f6',
+    肺: '#3b82f6',
+    Lungs: '#3b82f6',
+    '🦴': '#f59e0b',
+    骨骼: '#f59e0b',
+    Skeleton: '#f59e0b',
+    '🩸': '#f87171',
+    血液: '#f87171',
+    Blood: '#f87171',
+    '👁️': '#06b6d4',
+    眼睛: '#06b6d4',
+    Eyes: '#06b6d4',
+    '🦷': '#e2e8f0',
+    牙齒: '#e2e8f0',
+    Teeth: '#e2e8f0',
+    '💪': '#ec4899',
+    肌肉: '#ec4899',
+    Muscles: '#ec4899',
+    '🧬': '#a855f7',
+    DNA: '#a855f7',
+    '🛡️': '#4ade80',
+    免疫: '#4ade80',
+    Immunity: '#4ade80',
+  };
+  function getOrganColor(o) {
+    return (
+      organColorMap[o.emoji] ||
+      organColorMap[o.name] ||
+      organColorMap[o.nameZh] ||
+      null
+    );
+  }
+
+  function renderOrganism(data) {
+    const organFileMap = {
+      heart: {
+        file: 'knowledge/',
+        label: 'knowledge/',
+        desc: isEn ? 'Content directory' : '內容目錄',
+      },
+      immune: {
+        file: 'docs/editorial/EDITORIAL.md',
+        label: 'EDITORIAL.md',
+        desc: isEn ? 'Quality guidelines' : '品質規範',
+      },
+      dna: {
+        file: 'docs/editorial/EDITORIAL.md',
+        label: 'EDITORIAL.md',
+        desc: isEn ? 'Editorial DNA' : '編輯基因',
+      },
+      skeleton: {
+        file: 'astro.config.mjs',
+        label: 'astro.config.mjs',
+        desc: isEn ? 'Framework config' : '框架配置',
+      },
+      breath: {
+        file: '.github/workflows/',
+        label: '.github/workflows/',
+        desc: isEn ? 'CI/CD pipelines' : 'CI/CD 管線',
+      },
+      reproduce: {
+        file: 'CONTRIBUTING.md',
+        label: 'CONTRIBUTING.md',
+        desc: isEn ? 'Contributor guide' : '貢獻指南',
+      },
+      senses: {
+        file: '.github/ISSUE_TEMPLATE/',
+        label: '.github/ISSUE_TEMPLATE/',
+        desc: isEn ? 'Issue templates' : 'Issue 模板',
+      },
+      translation: {
+        file: 'src/content/',
+        label: 'src/content/',
+        desc: isEn ? 'Translation files' : '翻譯檔案',
+      },
+    };
+
+    const grid = document.getElementById('organ-grid');
+    grid.innerHTML = data.organs
+      .map((o) => {
+        const defaultColor =
+          o.score >= 70 ? '#4ade80' : o.score >= 40 ? '#facc15' : '#f87171';
+        const barColor = getOrganColor(o) || defaultColor;
+        const trendIcon =
+          o.trend === 'up' ? '↑' : o.trend === 'down' ? '↓' : '→';
+        const trendClass = o.trend;
+        const isHeart =
+          o.emoji === '❤️' || o.emoji === '🫀' || o.name === 'Heart';
+        const heartClass = isHeart ? ' organ-card-heart' : '';
+        const scoreTint =
+          o.score < 30
+            ? 'background:rgba(248,113,113,0.04);'
+            : o.score >= 70
+              ? 'background:rgba(74,222,128,0.04);'
+              : '';
+        const topBorder = 'border-top:3px solid ' + barColor + ';';
+        const organKey = (o.id || o.name || '').toLowerCase();
+        const fileInfo = organFileMap[organKey] || null;
+        const fileFooter = fileInfo
+          ? `<div class="organ-file"><a href="https://github.com/frank890417/taiwan-md/tree/main/${fileInfo.file}" target="_blank" rel="noopener" class="organ-file-link">📁 ${fileInfo.label}</a></div>`
+          : '';
+        // Concern hint based on organ type
+        let concern = '';
+        if (organKey === 'immune' || organKey === '免疫系統') {
+          const naked = allArticles.filter(
+            (a) => (a.fnCount || 0) === 0,
+          ).length;
+          concern = isEn
+            ? `${naked} articles without footnotes`
+            : `${naked} 篇無腳註`;
+        } else if (organKey === 'language' || organKey === '語言器官') {
+          const esPct = Math.round(
+            (allArticles.filter((a) => a.translations?.es).length /
+              allArticles.length) *
+              100,
+          );
+          concern = isEn
+            ? `ES ${esPct}%, JA needs growth`
+            : `ES ${esPct}%，JA 待成長`;
+        }
+        const concernHtml = concern
+          ? `<div class="organ-concern">${concern}</div>`
+          : '';
+
+        return `<div class="organ-card${heartClass}" style="${topBorder}${scoreTint}">
+          <div class="organ-header">
+            <span class="organ-emoji">${o.emoji}</span>
+            <span class="organ-name">${isEn ? o.name : o.nameZh}</span>
+          </div>
+          <div class="organ-metaphor">${o.metaphor}</div>
+          <div class="organ-score-row">
+            <div class="organ-score" data-score="${o.score}" style="color:${barColor}">${o.score}</div>
+            <span class="organ-trend ${trendClass}">${trendIcon}</span>
+          </div>
+          <div class="organ-bar"><div class="organ-bar-fill" style="width:${o.score}%;background:${barColor}"></div></div>
+          ${concernHtml}
+          ${fileFooter}
+        </div>`;
+      })
+      .join('');
+
+    // Animate organ scores
+    document.querySelectorAll('.organ-score[data-score]').forEach((el, i) => {
+      const target = parseInt(el.dataset.score, 10);
+      el.textContent = '0';
+      setTimeout(() => animateValue(el, 0, target, 700), i * 100);
+    });
+  }
+
+  // ── Translation Coverage ──
+  function renderTranslations(data, vitals) {
+    const bars = document.getElementById('translation-bars');
+    const langNames = {
+      'zh-HK': '中文',
+      en: 'English',
+      es: 'Español',
+      ja: '日本語',
+    };
+    const langLabels = { 'zh-HK': 'SSOT', en: '', es: '', ja: '' };
+    const maxTotal = vitals.totalArticles;
+
+    const langColors = {
+      'zh-HK': '#3b82f6',
+      en: '#4ade80',
+      es: '#f59e0b',
+      ja: '#ec4899',
+    };
+
+    bars.innerHTML =
+      '<div class="donut-row">' +
+      data.languages
+        .map((l) => {
+          const s = data.summary[l];
+          const pct = Math.min(s.percentage, 100);
+          const displayPct =
+            s.percentage > 100 ? s.percentage + '%' : s.percentage + '%';
+          const label =
+            langLabels[l] ||
+            (s.percentage >= 90
+              ? isEn
+                ? 'Full Coverage'
+                : '完整覆蓋'
+              : s.percentage >= 20
+                ? isEn
+                  ? 'Growing'
+                  : '成長中'
+                : isEn
+                  ? 'Seedling'
+                  : '萌芽');
+          const color = langColors[l] || '#3b82f6';
+          return `<div class="donut-item">
+          <svg viewBox="0 0 36 36" class="donut-chart">
+            <circle cx="18" cy="18" r="15.9" fill="none" stroke="rgba(0,0,0,0.06)" stroke-width="3"/>
+            <circle cx="18" cy="18" r="15.9" fill="none" stroke="${color}" stroke-width="3"
+              stroke-dasharray="0, 100" data-target="${pct}" stroke-dashoffset="25"
+              stroke-linecap="round" class="donut-fill"/>
+            <text x="18" y="20.5" text-anchor="middle" font-size="8" font-weight="700" fill="#1e293b">${displayPct}</text>
+          </svg>
+          <div class="donut-label">${langNames[l] || l} <span class="trans-badge">${label}</span></div>
+          <div class="donut-count">${s.total} / ${maxTotal}</div>
+        </div>`;
+        })
+        .join('') +
+      '</div>';
+
+    // Animate donut fills
+    requestAnimationFrame(() => {
+      bars.querySelectorAll('.donut-fill').forEach((el) => {
+        const target = el.getAttribute('data-target');
+        requestAnimationFrame(() => {
+          el.style.strokeDasharray = target + ', 100';
+        });
+      });
+    });
+
+    // Matrix
+    const cats = Object.keys(data.matrix)
+      .filter((c) => c !== 'about')
+      .sort();
+    const thead = document.getElementById('translation-matrix-head');
+    thead.innerHTML = `<tr><th>${isEn ? 'Category' : '分類'}</th>${data.languages.map((l) => `<th>${l}</th>`).join('')}</tr>`;
+    const tbody = document.getElementById('translation-matrix-body');
+    tbody.innerHTML = cats
+      .map((cat) => {
+        const row = data.matrix[cat];
+        const zhCount = row['zh-HK'] || 0;
+        return `<tr>
+          <td><strong>${categoryLabels[cat] || cat}</strong></td>
+          ${data.languages
+            .map((l) => {
+              const count = row[l] || 0;
+              const pct = zhCount > 0 ? Math.round((count / zhCount) * 100) : 0;
+              const cls =
+                l === 'zh-HK'
+                  ? 'cell-ssot'
+                  : pct >= 90
+                    ? 'cell-full'
+                    : pct >= 50
+                      ? 'cell-partial'
+                      : pct > 0
+                        ? 'cell-low'
+                        : 'cell-none';
+              return `<td class="matrix-cell ${cls}">${count}</td>`;
+            })
+            .join('')}
+        </tr>`;
+      })
+      .join('');
+  }
+
+  // ── Immune System ──
+  function renderImmune(articles, vitals) {
+    const overview = document.getElementById('immune-overview');
+    const reviewedCount = articles.filter((a) => a.lastHumanReview).length;
+    const featuredCount = articles.filter((a) => a.featured).length;
+    const verifiedCount = articles.filter((a) => a.lastVerified).length;
+    const total = articles.length;
+
+    const immuneMetrics = [
+      {
+        label: isEn ? 'Human Reviewed' : '人工審閱',
+        count: reviewedCount,
+        total,
+        color: '#4ade80',
+      },
+      {
+        label: isEn ? 'Featured' : '精選文章',
+        count: featuredCount,
+        total,
+        color: '#f59e0b',
+      },
+      {
+        label: isEn ? 'Verified' : '已驗證',
+        count: verifiedCount,
+        total,
+        color: '#3b82f6',
+      },
+    ];
+
+    overview.innerHTML =
+      '<div class="donut-row">' +
+      immuneMetrics
+        .map((m) => {
+          const pct = Math.round((m.count / m.total) * 100);
+          return `<div class="donut-item">
+          <svg viewBox="0 0 36 36" class="donut-chart">
+            <circle cx="18" cy="18" r="15.9" fill="none" stroke="rgba(0,0,0,0.06)" stroke-width="3"/>
+            <circle cx="18" cy="18" r="15.9" fill="none" stroke="${m.color}" stroke-width="3"
+              stroke-dasharray="0, 100" data-target="${pct}" stroke-dashoffset="25"
+              stroke-linecap="round" class="donut-fill"/>
+            <text x="18" y="20.5" text-anchor="middle" font-size="8" font-weight="700" fill="#1e293b">${pct}%</text>
+          </svg>
+          <div class="donut-label">${m.label}</div>
+          <div class="donut-count">${m.count} / ${m.total}</div>
+        </div>`;
+        })
+        .join('') +
+      '</div>';
+
+    // Animate donut fills
+    requestAnimationFrame(() => {
+      overview.querySelectorAll('.donut-fill').forEach((el) => {
+        const target = el.getAttribute('data-target');
+        requestAnimationFrame(() => {
+          el.style.strokeDasharray = target + ', 100';
+        });
+      });
+    });
+
+    // Citation health
+    const citEl = document.getElementById('citation-health');
+    if (citEl) {
+      const withFn = articles.filter((a) => (a.fnCount || 0) > 0).length;
+      const withOverview = articles.filter((a) => a.hasOverview).length;
+      const withReading = articles.filter((a) => a.hasReading).length;
+      const fnPct = Math.round((withFn / total) * 100);
+      const ovPct = Math.round((withOverview / total) * 100);
+      const rdPct = Math.round((withReading / total) * 100);
+      citEl.innerHTML = `<div class="citation-stats">
+        <div class="cit-stat">
+          <span class="cit-num ${fnPct < 10 ? 'cit-danger' : ''}">${fnPct}%</span>
+          <span class="cit-label">${isEn ? 'Has Footnotes' : '有腳註'}</span>
+          <span class="cit-detail">${withFn} / ${total}</span>
+        </div>
+        <div class="cit-stat">
+          <span class="cit-num ${ovPct < 50 ? 'cit-warn' : ''}">${ovPct}%</span>
+          <span class="cit-label">${isEn ? '30s Overview' : '30 秒概覽'}</span>
+          <span class="cit-detail">${withOverview} / ${total}</span>
+        </div>
+        <div class="cit-stat">
+          <span class="cit-num ${rdPct < 10 ? 'cit-danger' : ''}">${rdPct}%</span>
+          <span class="cit-label">${isEn ? 'Extended Reading' : '延伸閱讀'}</span>
+          <span class="cit-detail">${withReading} / ${total}</span>
+        </div>
+      </div>`;
+    }
+
+    // Queue: unreviewed articles, oldest first
+    const unreviewed = articles.filter((a) => !a.lastHumanReview);
+    const queue = [...unreviewed]
+      .sort((a, b) => (a.date || '').localeCompare(b.date || ''))
+      .slice(0, 15);
+
+    const queueHeader = document.querySelector('.queue-desc');
+    if (queueHeader) {
+      queueHeader.textContent += ` (${unreviewed.length} ${isEn ? 'total' : '篇待審'})`;
+    }
+
+    const QUEUE_COLLAPSE_LIMIT = 5;
+    const queueEl = document.getElementById('immune-queue');
+    const queueItems = queue.map(
+      (
+        a,
+      ) => `<a href="${langPrefix}/${a.category}/${a.slug}" class="queue-item">
+        <span class="queue-cat cat-${a.category}">${categoryLabels[a.category] || a.category}</span>
+        <span class="queue-title">${a.title}</span>
+        <span class="queue-date">${a.date || '—'}</span>
+      </a>`,
+    );
+
+    if (queue.length > QUEUE_COLLAPSE_LIMIT) {
+      const visibleItems = queueItems.slice(0, QUEUE_COLLAPSE_LIMIT).join('');
+      const hiddenItems = queueItems.slice(QUEUE_COLLAPSE_LIMIT).join('');
+      queueEl.innerHTML =
+        visibleItems +
+        `<div class="queue-hidden" id="queue-hidden" style="display:none">${hiddenItems}</div>` +
+        `<button class="queue-toggle-btn" id="queue-toggle-btn">${isEn ? 'Show all (' + queue.length + ' total)' : '顯示全部 (' + queue.length + ' 篇)'}</button>`;
+
+      document
+        .getElementById('queue-toggle-btn')
+        .addEventListener('click', function () {
+          const hidden = document.getElementById('queue-hidden');
+          const expanded = hidden.style.display !== 'none';
+          hidden.style.display = expanded ? 'none' : 'grid';
+          this.textContent = expanded
+            ? isEn
+              ? 'Show all (' + queue.length + ' total)'
+              : '顯示全部 (' + queue.length + ' 篇)'
+            : isEn
+              ? 'Collapse'
+              : '收合';
+          this.classList.toggle('expanded', !expanded);
+        });
+    } else {
+      queueEl.innerHTML = queueItems.join('');
+    }
+  }
+
+  // ── Growth Timeline (SVG area chart) ──
+  function renderGrowth(articles) {
+    const container = document.getElementById('growth-chart');
+    const byDate = {};
+    articles.forEach((a) => {
+      if (a.date) {
+        const dateKey = a.date.slice(0, 10);
+        byDate[dateKey] = (byDate[dateKey] || 0) + 1;
+      }
+    });
+    const dates = Object.keys(byDate).sort();
+    if (dates.length === 0) {
+      container.textContent = 'No data';
+      return;
+    }
+
+    // Build cumulative data
+    const data = [];
+    let cumulative = 0;
+    dates.forEach((d) => {
+      cumulative += byDate[d];
+      data.push({ date: d, daily: byDate[d], cumulative });
+    });
+
+    const milestones = [
+      { date: '2025-03-17', emoji: '🚀', label: isEn ? 'Launch' : '上線' },
+      { date: '2025-03-18', emoji: '📰', label: isEn ? 'Media' : '媒體報導' },
+      { date: '2025-03-19', emoji: '📈', label: isEn ? 'Peak' : '高峰' },
+      {
+        date: '2025-03-21',
+        emoji: '🌱',
+        label: isEn ? 'Gardener' : '園丁模式',
+      },
+    ];
+
+    const chartH = 280;
+    const padL = 52,
+      padR = 16,
+      padT = 30,
+      padB = 40;
+    const w = container.clientWidth || 800;
+    const plotW = w - padL - padR;
+    const plotH = chartH - padT - padB;
+    const maxY = data[data.length - 1].cumulative;
+    const n = data.length;
+
+    // Determine nice Y ticks
+    const yTickCount = 5;
+    const yStep = Math.ceil(maxY / yTickCount / 10) * 10 || 1;
+    const yMax = yStep * yTickCount;
+
+    function xPos(i) {
+      return padL + (i / Math.max(n - 1, 1)) * plotW;
+    }
+    function yPos(v) {
+      return padT + plotH - (v / yMax) * plotH;
+    }
+
+    // Build line path and area path
+    const linePoints = data.map(
+      (d, i) => `${xPos(i).toFixed(1)},${yPos(d.cumulative).toFixed(1)}`,
+    );
+    const linePath = 'M' + linePoints.join(' L');
+    const areaPath =
+      linePath +
+      ` L${xPos(n - 1).toFixed(1)},${(padT + plotH).toFixed(1)} L${xPos(0).toFixed(1)},${(padT + plotH).toFixed(1)} Z`;
+
+    // X labels: show every Nth to avoid crowding
+    const isMobile = window.innerWidth < 600;
+    const labelEvery = isMobile ? 4 : 3;
+
+    let xLabels = '';
+    data.forEach((d, i) => {
+      if (i % labelEvery === 0 || i === n - 1) {
+        const mmdd = d.date.slice(5).replace('-', '/');
+        xLabels += `<text x="${xPos(i).toFixed(1)}" y="${chartH - 4}" text-anchor="middle" class="growth-svg-label">${mmdd}</text>`;
+      }
+    });
+
+    // Y axis ticks
+    let yLabels = '';
+    for (let t = 0; t <= yTickCount; t++) {
+      const val = t * yStep;
+      const y = yPos(val);
+      yLabels += `<line x1="${padL}" x2="${w - padR}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="rgba(0,0,0,0.06)" />`;
+      yLabels += `<text x="${padL - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" class="growth-svg-label">${val}</text>`;
+    }
+
+    // Data point circles + invisible hover targets
+    let circles = '';
+    data.forEach((d, i) => {
+      const cx = xPos(i).toFixed(1);
+      const cy = yPos(d.cumulative).toFixed(1);
+      circles += `<circle cx="${cx}" cy="${cy}" r="3" fill="#8b5cf6" class="growth-dot" />`;
+      circles += `<circle cx="${cx}" cy="${cy}" r="12" fill="transparent" class="growth-dot-hover" data-idx="${i}" />`;
+    });
+
+    // Milestone markers
+    let milestonesSvg = '';
+    const milestoneOffsets = [-40, -60, -40, -60];
+    milestones.forEach((m, mi) => {
+      const idx = data.findIndex((d) => d.date === m.date);
+      if (idx === -1) return;
+      const cx = xPos(idx).toFixed(1);
+      const cy = parseFloat(yPos(data[idx].cumulative).toFixed(1));
+      const offset = milestoneOffsets[mi] || -40;
+      const labelY = Math.max(padT + 6, cy + offset);
+      const lineEndY = labelY + 6;
+      milestonesSvg += `<line x1="${cx}" y1="${lineEndY}" x2="${cx}" y2="${cy - 6}" stroke="#8b5cf6" stroke-width="1" stroke-dasharray="3,2" opacity="0.5" />`;
+      milestonesSvg += `<circle cx="${cx}" cy="${cy}" r="5" fill="#8b5cf6" stroke="#fff" stroke-width="2" />`;
+      milestonesSvg += `<text x="${cx}" y="${labelY}" text-anchor="middle" class="growth-milestone-label">${m.emoji} ${m.label}</text>`;
+    });
+
+    // Tooltip element (HTML overlay)
+    container.innerHTML = `
+      <div class="growth-area-wrapper" style="position:relative">
+        <svg viewBox="0 0 ${w} ${chartH}" width="100%" height="${chartH}" class="growth-svg">
+          <defs>
+            <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="rgba(139,92,246,0.3)" />
+              <stop offset="100%" stop-color="rgba(139,92,246,0.02)" />
+            </linearGradient>
+          </defs>
+          ${yLabels}
+          <path d="${areaPath}" fill="url(#areaGrad)" />
+          <path d="${linePath}" fill="none" stroke="#8b5cf6" stroke-width="2" stroke-linejoin="round" />
+          ${circles}
+          ${milestonesSvg}
+          ${xLabels}
+        </svg>
+        <div class="growth-tooltip" id="growth-tooltip" style="display:none"></div>
+      </div>`;
+
+    // Tooltip interaction
+    const tooltip = document.getElementById('growth-tooltip');
+    container.querySelectorAll('.growth-dot-hover').forEach((el) => {
+      el.addEventListener('mouseenter', function (e) {
+        const idx = parseInt(this.dataset.idx, 10);
+        const d = data[idx];
+        const mmdd = d.date.slice(5).replace('-', '/');
+        tooltip.innerHTML = `<strong>${mmdd}</strong><br>+${d.daily} ${isEn ? 'new' : '新增'}<br>${isEn ? 'Total' : '累計'}: ${d.cumulative}`;
+        tooltip.style.display = 'block';
+        const cx = xPos(idx);
+        const cy = yPos(d.cumulative);
+        tooltip.style.left = Math.min(cx, w - 100) + 'px';
+        tooltip.style.top = cy - 60 + 'px';
+      });
+      el.addEventListener('mouseleave', () => {
+        tooltip.style.display = 'none';
+      });
+    });
+  }
+
+  // ── Content Analysis ──
+  function renderContentAnalysis(articles) {
+    const chartEl = document.getElementById('ca-category-chart');
+    const statsEl = document.getElementById('ca-stats');
+    if (!chartEl || !statsEl) return;
+
+    // Count by category
+    const catCounts = {};
+    articles.forEach((a) => {
+      const cat = a.category || 'other';
+      catCounts[cat] = (catCounts[cat] || 0) + 1;
+    });
+
+    const sorted = Object.entries(catCounts)
+      .filter(([cat]) => cat !== 'root' && cat !== 'resources')
+      .sort((a, b) => b[1] - a[1]);
+
+    const maxCount = sorted[0]?.[1] || 1;
+    const colors = [
+      '#8b5cf6',
+      '#6366f1',
+      '#3b82f6',
+      '#06b6d4',
+      '#10b981',
+      '#84cc16',
+      '#f59e0b',
+      '#f97316',
+      '#ef4444',
+      '#ec4899',
+      '#a855f7',
+      '#14b8a6',
+      '#eab308',
+    ];
+
+    chartEl.innerHTML = sorted
+      .map(([cat, count], i) => {
+        const pct = ((count / maxCount) * 100).toFixed(1);
+        const color = colors[i % colors.length];
+        const label = categoryLabels[cat.toLowerCase()] || cat;
+        return `<div class="ca-bar-row">
+        <span class="ca-bar-label">${label}</span>
+        <div class="ca-bar-track">
+          <div class="ca-bar-fill" style="width:0%;background:${color}" data-width="${pct}%">
+            <span class="ca-bar-count">${count}</span>
+          </div>
+        </div>
+      </div>`;
+      })
+      .join('');
+
+    // Animate bars
+    requestAnimationFrame(() => {
+      chartEl.querySelectorAll('.ca-bar-fill').forEach((el, i) => {
+        setTimeout(() => {
+          el.style.width = el.dataset.width;
+        }, i * 60);
+      });
+    });
+
+    // Stats panel
+    const totalCats = sorted.length;
+    const totalArts = sorted.reduce((s, [, c]) => s + c, 0);
+    const avgPerCat = Math.round(totalArts / totalCats);
+    const largest = sorted[0];
+    const largestLabel = largest
+      ? categoryLabels[largest[0].toLowerCase()] || largest[0]
+      : '—';
+
+    statsEl.innerHTML = `
+      <div class="ca-stat-card">
+        <div class="ca-stat-number">${totalArts}</div>
+        <div class="ca-stat-label">${isEn ? 'Total Articles' : '總文章數'}</div>
+      </div>
+      <div class="ca-stat-card">
+        <div class="ca-stat-number">${totalCats}</div>
+        <div class="ca-stat-label">${isEn ? 'Categories' : '分類數'}</div>
+      </div>
+      <div class="ca-stat-card">
+        <div class="ca-stat-number">${avgPerCat}</div>
+        <div class="ca-stat-label">${isEn ? 'Avg per Category' : '平均每類'}</div>
+      </div>
+      <div class="ca-stat-card">
+        <div class="ca-stat-number">${largestLabel}</div>
+        <div class="ca-stat-label">${largest ? (isEn ? 'Largest: ' + largest[1] : '最大分類: ' + largest[1] + ' 篇') : '—'}</div>
+      </div>`;
+  }
+
+  // ── Health Distribution Histogram ──
+  function renderHealthDistribution(articles) {
+    const container = document.getElementById('health-chart');
+    const summaryEl = document.getElementById('health-summary');
+
+    // Bucket articles into score ranges
+    const ranges = [
+      { label: '0-20', min: 0, max: 20, color: '#ef4444' },
+      { label: '20-40', min: 20, max: 40, color: '#f97316' },
+      { label: '40-60', min: 40, max: 60, color: '#eab308' },
+      { label: '60-80', min: 60, max: 80, color: '#86efac' },
+      { label: '80-100', min: 80, max: 101, color: '#22c55e' },
+    ];
+
+    const buckets = ranges.map((r) => ({
+      ...r,
+      count: articles.filter(
+        (a) => (a.healthScore || 0) >= r.min && (a.healthScore || 0) < r.max,
+      ).length,
+    }));
+
+    const maxCount = Math.max(...buckets.map((b) => b.count), 1);
+
+    // SVG dimensions
+    const w = 600,
+      h = 260;
+    const padL = 50,
+      padR = 20,
+      padT = 30,
+      padB = 40;
+    const plotW = w - padL - padR;
+    const plotH = h - padT - padB;
+    const barW = plotW / buckets.length;
+    const barGap = 12;
+
+    // Y axis ticks
+    const yTickCount = 4;
+    const yStep = Math.ceil(maxCount / yTickCount / 5) * 5 || 1;
+    const yMax = yStep * yTickCount;
+    function yPos(v) {
+      return padT + plotH - (v / yMax) * plotH;
+    }
+
+    let yLines = '';
+    for (let t = 0; t <= yTickCount; t++) {
+      const val = t * yStep;
+      const y = yPos(val);
+      yLines +=
+        '<line x1="' +
+        padL +
+        '" x2="' +
+        (w - padR) +
+        '" y1="' +
+        y.toFixed(1) +
+        '" y2="' +
+        y.toFixed(1) +
+        '" stroke="rgba(0,0,0,0.06)" />';
+      yLines +=
+        '<text x="' +
+        (padL - 8) +
+        '" y="' +
+        (y + 4).toFixed(1) +
+        '" text-anchor="end" class="health-svg-label">' +
+        val +
+        '</text>';
+    }
+
+    let bars = '';
+    buckets.forEach((b, i) => {
+      const x = padL + i * barW + barGap / 2;
+      const bw = barW - barGap;
+      const barH = b.count > 0 ? (b.count / yMax) * plotH : 0;
+      const y = padT + plotH - barH;
+      bars +=
+        '<rect x="' +
+        x.toFixed(1) +
+        '" y="' +
+        y.toFixed(1) +
+        '" width="' +
+        bw.toFixed(1) +
+        '" height="' +
+        barH.toFixed(1) +
+        '" rx="4" fill="' +
+        b.color +
+        '" opacity="0.85"><animate attributeName="height" from="0" to="' +
+        barH.toFixed(1) +
+        '" dur="0.6s" fill="freeze" /><animate attributeName="y" from="' +
+        (padT + plotH).toFixed(1) +
+        '" to="' +
+        y.toFixed(1) +
+        '" dur="0.6s" fill="freeze" /></rect>';
+      // Count label on top
+      if (b.count > 0) {
+        bars +=
+          '<text x="' +
+          (x + bw / 2).toFixed(1) +
+          '" y="' +
+          (y - 6).toFixed(1) +
+          '" text-anchor="middle" class="health-bar-count">' +
+          b.count +
+          '</text>';
+      }
+      // X label
+      bars +=
+        '<text x="' +
+        (x + bw / 2).toFixed(1) +
+        '" y="' +
+        (h - 8) +
+        '" text-anchor="middle" class="health-svg-label">' +
+        b.label +
+        '</text>';
+    });
+
+    container.innerHTML =
+      '<svg viewBox="0 0 ' +
+      w +
+      ' ' +
+      h +
+      '" width="100%" height="' +
+      h +
+      '" class="health-svg">' +
+      yLines +
+      bars +
+      '</svg>';
+
+    // Summary line
+    const needsAttention = articles.filter(
+      (a) => (a.healthScore || 0) < 40,
+    ).length;
+    if (needsAttention > 0) {
+      summaryEl.textContent = isEn
+        ? '\uD83D\uDD34 ' +
+          needsAttention +
+          ' articles need attention (score < 40)'
+        : '\uD83D\uDD34 ' + needsAttention + ' 篇文章需要關注（分數 < 40）';
+    } else {
+      summaryEl.textContent = isEn
+        ? '\uD83D\uDFE2 All articles are in good health!'
+        : '\uD83D\uDFE2 所有文章健康狀態良好！';
+    }
+  }
+
+  // ── Next Steps ──
+  // ── GA4 Analytics ──
+  function renderAnalytics(data) {
+    const totalsEl = document.getElementById('analytics-totals');
+    const sourcesEl = document.getElementById('analytics-sources');
+    const pagesEl = document.getElementById('analytics-pages');
+    const countriesEl = document.getElementById('analytics-countries');
+    if (!totalsEl) return;
+
+    const t = data.totals;
+    const fmtNum = (n) => (typeof n === 'number' ? n.toLocaleString() : n);
+
+    // Totals row
+    totalsEl.innerHTML = [
+      {
+        icon: '👁️',
+        value: fmtNum(t.pageViews),
+        label: isEn ? 'Page Views' : '頁面瀏覽',
+      },
+      {
+        icon: '👤',
+        value: fmtNum(t.activeUsers),
+        label: isEn ? 'Visitors' : '訪客',
+      },
+      {
+        icon: '🔄',
+        value: fmtNum(t.sessions),
+        label: isEn ? 'Sessions' : '工作階段',
+      },
+      {
+        icon: '🆕',
+        value: fmtNum(t.newUsers),
+        label: isEn ? 'New Users' : '新訪客',
+      },
+      {
+        icon: '⏱️',
+        value: Math.round(parseFloat(t.avgSessionDuration)) + 's',
+        label: isEn ? 'Avg Duration' : '平均停留',
+      },
+      {
+        icon: '↩️',
+        value: t.bounceRate + '%',
+        label: isEn ? 'Bounce Rate' : '跳出率',
+      },
+    ]
+      .map(
+        (m) => `<div class="ga-stat-card">
+      <div class="ga-stat-icon">${m.icon}</div>
+      <div class="ga-stat-value" data-count="${typeof m.value === 'string' ? m.value.replace(/[^0-9.]/g, '') : m.value}">${m.value}</div>
+      <div class="ga-stat-label">${m.label}</div>
+    </div>`,
+      )
+      .join('');
+
+    // Traffic sources
+    if (sourcesEl && data.sources) {
+      const maxSessions = data.sources[0]?.sessions || 1;
+      sourcesEl.innerHTML =
+        `<h3 class="subsection-title">${isEn ? '🔗 Traffic Sources' : '🔗 流量來源'}</h3>` +
+        data.sources
+          .slice(0, 8)
+          .map((s) => {
+            const pct = ((s.sessions / maxSessions) * 100).toFixed(0);
+            const label =
+              s.source === '(direct)'
+                ? isEn
+                  ? 'Direct'
+                  : '直接造訪'
+                : s.source;
+            return `<div class="ga-source-row">
+            <span class="ga-source-name">${label}</span>
+            <div class="ga-source-bar-track">
+              <div class="ga-source-bar-fill" style="width:${pct}%"></div>
+            </div>
+            <span class="ga-source-count">${s.sessions.toLocaleString()}</span>
+          </div>`;
+          })
+          .join('');
+    }
+
+    // Top pages
+    if (pagesEl && data.topPages) {
+      pagesEl.innerHTML =
+        `<h3 class="subsection-title">${isEn ? '🏆 Popular Pages' : '🏆 熱門頁面'}</h3>` +
+        '<div class="ga-pages-list">' +
+        data.topPages
+          .slice(0, 12)
+          .map((p, i) => {
+            const name =
+              p.path === '/'
+                ? isEn
+                  ? 'Home'
+                  : '首頁'
+                : decodeURIComponent(p.path.replace(/^\/|\/$/g, ''));
+            return `<div class="ga-page-row">
+            <span class="ga-page-rank">${i + 1}</span>
+            <a href="${p.path}" target="_blank" rel="noopener" class="ga-page-name">${name}</a>
+            <span class="ga-page-pv">${p.pageViews.toLocaleString()} PV</span>
+          </div>`;
+          })
+          .join('') +
+        '</div>';
+    }
+
+    // Countries
+    if (countriesEl && data.countries) {
+      const countryFlags = {
+        Taiwan: '🇹🇼',
+        'United States': '🇺🇸',
+        Japan: '🇯🇵',
+        Australia: '🇦🇺',
+        Singapore: '🇸🇬',
+        Canada: '🇨🇦',
+        'Hong Kong': '🇭🇰',
+        'United Kingdom': '🇬🇧',
+        Germany: '🇩🇪',
+        Malaysia: '🇲🇾',
+        France: '🇫🇷',
+        'South Korea': '🇰🇷',
+        Thailand: '🇹🇭',
+        Netherlands: '🇳🇱',
+        Indonesia: '🇮🇩',
+        Philippines: '🇵🇭',
+        Brazil: '🇧🇷',
+        India: '🇮🇳',
+        Vietnam: '🇻🇳',
+        'New Zealand': '🇳🇿',
+        China: '🇨🇳',
+        Mexico: '🇲🇽',
+        Spain: '🇪🇸',
+        Italy: '🇮🇹',
+      };
+      const maxUsers = data.countries[0]?.users || 1;
+      countriesEl.innerHTML =
+        `<h3 class="subsection-title">${isEn ? '🌍 Visitor Geography' : '🌍 訪客地理分布'}</h3>` +
+        '<div class="ga-countries-list">' +
+        data.countries
+          .slice(0, 12)
+          .map((c) => {
+            const flag = countryFlags[c.country] || '🌐';
+            const pct = ((c.users / maxUsers) * 100).toFixed(0);
+            return `<div class="ga-country-row">
+            <span class="ga-country-flag">${flag}</span>
+            <span class="ga-country-name">${c.country}</span>
+            <div class="ga-country-bar-track">
+              <div class="ga-country-bar-fill" style="width:${pct}%"></div>
+            </div>
+            <span class="ga-country-count">${c.users.toLocaleString()}</span>
+          </div>`;
+          })
+          .join('') +
+        '</div>';
+    }
+  }
+
+  function renderNextSteps(articles, translations) {
+    const grid = document.getElementById('nextsteps-grid');
+
+    // Card 1: Lowest health score article
+    const sorted = [...articles].sort(
+      (a, b) => (a.healthScore || 0) - (b.healthScore || 0),
+    );
+    const worst = sorted[0];
+    const worstUrl = worst
+      ? langPrefix + '/' + worst.category + '/' + worst.slug
+      : '#';
+
+    // Card 2: Language with most missing translations
+    const langs = ['en', 'es', 'ja', 'ko'];
+    const langNames = {
+      en: 'English',
+      es: 'Español',
+      ja: '日本語',
+      ko: '한국어',
+    };
+    let maxMissing = 0,
+      maxMissingLang = 'en';
+    langs.forEach((l) => {
+      const missing = articles.filter((a) => !a.translations[l]).length;
+      if (missing > maxMissing) {
+        maxMissing = missing;
+        maxMissingLang = l;
+      }
+    });
+
+    // Card 3: Oldest unreviewed article
+    const unreviewed = articles
+      .filter((a) => !a.lastHumanReview && a.date)
+      .sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+    const oldest = unreviewed[0];
+    const oldestUrl = oldest
+      ? langPrefix + '/' + oldest.category + '/' + oldest.slug
+      : '#';
+    let daysSince = 0;
+    if (oldest && oldest.date) {
+      daysSince = Math.floor(
+        (Date.now() - new Date(oldest.date)) / (1000 * 60 * 60 * 24),
+      );
+    }
+
+    const contributeUrl =
+      'https://github.com/frank890417/taiwan-md/blob/main/CONTRIBUTING.md';
+
+    grid.innerHTML =
+      '<div class="nextstep-card">' +
+      '<div class="nextstep-emoji">🔧</div>' +
+      '<div class="nextstep-action">' +
+      (isEn ? 'Improve' : '改善') +
+      '</div>' +
+      (worst
+        ? '<div class="nextstep-detail"><a href="' +
+          worstUrl +
+          '">' +
+          worst.title +
+          '</a></div>' +
+          '<div class="nextstep-meta">' +
+          (isEn ? 'Health score: ' : '健康分數：') +
+          '<strong>' +
+          (worst.healthScore || 0) +
+          '</strong></div>'
+        : '<div class="nextstep-detail">' +
+          (isEn ? 'All articles healthy!' : '所有文章都很健康！') +
+          '</div>') +
+      '<a href="' +
+      contributeUrl +
+      '" class="nextstep-link" target="_blank" rel="noopener">' +
+      (isEn ? 'Contribute →' : '貢獻 →') +
+      '</a>' +
+      '</div>' +
+      '<div class="nextstep-card">' +
+      '<div class="nextstep-emoji">🌐</div>' +
+      '<div class="nextstep-action">' +
+      (isEn ? 'Translate' : '翻譯') +
+      '</div>' +
+      '<div class="nextstep-detail">' +
+      (langNames[maxMissingLang] || maxMissingLang) +
+      '</div>' +
+      '<div class="nextstep-meta">' +
+      maxMissing +
+      (isEn ? ' articles missing' : ' 篇文章缺少翻譯') +
+      '</div>' +
+      '<a href="' +
+      contributeUrl +
+      '" class="nextstep-link" target="_blank" rel="noopener">' +
+      (isEn ? 'Contribute →' : '貢獻 →') +
+      '</a>' +
+      '</div>' +
+      '<div class="nextstep-card">' +
+      '<div class="nextstep-emoji">📝</div>' +
+      '<div class="nextstep-action">' +
+      (isEn ? 'Review' : '審閱') +
+      '</div>' +
+      (oldest
+        ? '<div class="nextstep-detail"><a href="' +
+          oldestUrl +
+          '">' +
+          oldest.title +
+          '</a></div>' +
+          '<div class="nextstep-meta">' +
+          daysSince +
+          (isEn ? ' days since creation' : ' 天前建立') +
+          '</div>'
+        : '<div class="nextstep-detail">' +
+          (isEn ? 'All articles reviewed!' : '所有文章已審閱！') +
+          '</div>') +
+      '<a href="' +
+      contributeUrl +
+      '" class="nextstep-link" target="_blank" rel="noopener">' +
+      (isEn ? 'Contribute →' : '貢獻 →') +
+      '</a>' +
+      '</div>';
+  }
+
+  // ── Footer ──
+  function renderFooter(vitals) {
+    const el = document.getElementById('dashboard-footer');
+    if (!el) return;
+    const d = new Date(vitals.lastUpdated || Date.now());
+    const formatted = d.toLocaleDateString(isEn ? 'en-US' : 'zh-HK', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+    el.textContent = `${isEn ? 'Data generated' : '數據產生於'} ${formatted}`;
+  }
+
+  // ── Utils ──
+  function setText(id, val) {
+    const el = document.getElementById(id);
+    if (el) el.textContent = val;
+  }
+
+  function debounce(fn, ms) {
+    let t;
+    return (...args) => {
+      clearTimeout(t);
+      t = setTimeout(() => fn(...args), ms);
+    };
+  }
+</script>
+
+<style is:global>
+  /* ── Base ── */
+  .dashboard {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 4rem;
+    color: #1e293b;
+    background: #fafbfc;
+  }
+
+  .hero {
+    text-align: center;
+    padding: 3rem 2rem 2rem;
+    background: linear-gradient(135deg, #1a1a2e 0%, #2d1b69 60%, #1a1a2e 100%);
+    color: #fff;
+    border-radius: 16px;
+    margin-bottom: 1rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-ekg {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 100%;
+    height: 60px;
+    transform: translateY(-50%);
+    opacity: 0.6;
+    pointer-events: none;
+  }
+  .ekg-line {
+    stroke-dasharray: 800;
+    stroke-dashoffset: 800;
+    animation: ekgDraw 3s ease-in-out infinite;
+  }
+  @keyframes ekgDraw {
+    0% {
+      stroke-dashoffset: 800;
+      opacity: 0.3;
+    }
+    50% {
+      stroke-dashoffset: 0;
+      opacity: 1;
+    }
+    100% {
+      stroke-dashoffset: -800;
+      opacity: 0.3;
+    }
+  }
+  .hero-title {
+    font-size: 2rem;
+    margin-bottom: 0.5rem;
+    position: relative;
+  }
+  .hero-emoji {
+    font-size: 1.8rem;
+  }
+  .hero-subtitle {
+    font-size: 1.1rem;
+    opacity: 0.8;
+    margin-bottom: 0.3rem;
+    position: relative;
+  }
+  .hero-desc {
+    opacity: 0.8;
+    font-size: 0.9rem;
+    position: relative;
+  }
+  .hero-cognition-link {
+    display: inline-block;
+    margin-top: 0.5rem;
+    font-size: 0.85rem;
+    color: #94a3b8;
+    text-decoration: none;
+    opacity: 0.8;
+    transition: opacity 0.2s;
+  }
+  .hero-cognition-link:hover {
+    opacity: 1;
+    color: #cbd5e1;
+  }
+  .hero-stats {
+    display: flex;
+    justify-content: center;
+    gap: 3rem;
+    margin-top: 1.5rem;
+    position: relative;
+  }
+  .hero-stat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .hero-stat-value {
+    font-size: 2.8rem;
+    font-weight: 900;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+  }
+  .hero-stat-label {
+    font-size: 0.85rem;
+    opacity: 0.7;
+    margin-top: 0.3rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .section {
+    margin-top: 3rem;
+    padding-top: 2rem;
+    border-top: 1px solid rgba(0, 0, 0, 0.08);
+  }
+  .section-title {
+    font-size: 1.5rem;
+    margin-bottom: 0.3rem;
+  }
+  .section-subtitle {
+    opacity: 0.6;
+    font-size: 0.9rem;
+    margin-bottom: 1.5rem;
+  }
+  .subsection-title {
+    font-size: 1.1rem;
+    margin: 1.5rem 0 0.8rem;
+  }
+
+  /* ── Vital Signs ── */
+  .vitals-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 0.8rem;
+  }
+  .vital-card {
+    background: rgba(255, 255, 255, 0.6);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(0, 0, 0, 0.06);
+    border-radius: 12px;
+    padding: 1rem 1.2rem;
+    text-align: center;
+    transition:
+      transform 0.2s,
+      box-shadow 0.2s;
+    border-left: 4px solid transparent;
+  }
+  .vital-card[data-vital='heartbeat'] {
+    border-left-color: #f87171;
+  }
+  .vital-card[data-vital='cells'] {
+    border-left-color: #3b82f6;
+  }
+  .vital-card[data-vital='immunity'] {
+    border-left-color: #4ade80;
+  }
+  .vital-card[data-vital='dna'] {
+    border-left-color: #8b5cf6;
+  }
+  .vital-card[data-vital='revision'] {
+    border-left-color: #f59e0b;
+  }
+  .vital-card:hover {
+    transform: scale(1.02);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+  }
+  .vital-emoji {
+    font-size: 1.5rem;
+    margin-bottom: 0.2rem;
+  }
+  .vital-value {
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+  }
+  .vital-label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-top: 0.2rem;
+  }
+  .vital-desc {
+    font-size: 0.75rem;
+    opacity: 0.5;
+    margin-top: 0.2rem;
+  }
+
+  /* ── Registry ── */
+  .registry-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+    margin-bottom: 1rem;
+  }
+  .registry-search {
+    flex: 1;
+    min-width: 200px;
+    padding: 0.6rem 1rem;
+    border: 1px solid rgba(0, 0, 0, 0.12);
+    border-radius: 8px;
+    font-size: 0.9rem;
+    background: rgba(255, 255, 255, 0.6);
+    backdrop-filter: blur(8px);
+  }
+  .registry-search:focus {
+    outline: none;
+    border-color: #8b5cf6;
+    box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.1);
+  }
+  .registry-filters {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+  .registry-filter {
+    padding: 0.5rem 0.8rem;
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    border-radius: 8px;
+    font-size: 0.8rem;
+    background: rgba(255, 255, 255, 0.6);
+    cursor: pointer;
+  }
+  .registry-summary {
+    font-size: 0.85rem;
+    opacity: 0.6;
+    margin-bottom: 0.8rem;
+  }
+  .registry-table-wrapper {
+    overflow-x: auto;
+    max-height: 70vh;
+    overflow-y: auto;
+    border-radius: 12px;
+    border: 1px solid rgba(0, 0, 0, 0.06);
+  }
+  .registry-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+  }
+  .registry-table thead {
+    background: rgba(245, 245, 245, 0.95);
+    backdrop-filter: blur(8px);
+    position: sticky;
+    top: 0;
+    z-index: 1;
+  }
+  .registry-table th {
+    padding: 0.7rem 0.8rem;
+    text-align: left;
+    font-weight: 600;
+    font-size: 0.8rem;
+    white-space: nowrap;
+    border-bottom: 2px solid rgba(0, 0, 0, 0.08);
+  }
+  .registry-table td {
+    padding: 0.55rem 0.8rem;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.04);
+  }
+  .registry-table tbody tr:nth-child(even) {
+    background: rgba(0, 0, 0, 0.02);
+  }
+  .registry-table tbody tr:hover {
+    background: rgba(59, 130, 246, 0.04);
+  }
+  .sortable {
+    cursor: pointer;
+    user-select: none;
+  }
+  .sortable:hover {
+    color: #3b82f6;
+  }
+  .sortable::after {
+    content: ' ↕';
+    opacity: 0.3;
+    font-size: 0.7rem;
+  }
+  .sortable.sort-asc::after {
+    content: ' ↑';
+    opacity: 1;
+  }
+  .sortable.sort-desc::after {
+    content: ' ↓';
+    opacity: 1;
+  }
+  .col-title a {
+    color: inherit;
+    text-decoration: none;
+    font-weight: 500;
+  }
+  .col-title a:hover {
+    color: #3b82f6;
+    text-decoration: underline;
+  }
+  .registry-table-controls {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 0.5rem;
+  }
+  .column-toggle-btn {
+    padding: 0.35rem 0.8rem;
+    background: transparent;
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    border-radius: 6px;
+    font-size: 0.78rem;
+    color: #64748b;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .column-toggle-btn:hover {
+    border-color: #8b5cf6;
+    color: #8b5cf6;
+  }
+  .col-hideable {
+    display: none;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .registry-table.show-all-columns .col-hideable {
+    display: table-cell;
+    opacity: 1;
+  }
+  .col-title {
+    min-width: 200px;
+  }
+  .col-edit {
+    width: 30px;
+    padding: 0 0.4rem !important;
+  }
+  .col-edit-header {
+    width: 30px;
+  }
+  .edit-link {
+    opacity: 0;
+    text-decoration: none;
+    font-size: 0.8rem;
+    transition: opacity 0.2s;
+  }
+  .registry-row:hover .edit-link {
+    opacity: 1;
+  }
+  .col-center {
+    text-align: center;
+  }
+  .col-right {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  .cat-badge {
+    display: inline-block;
+    padding: 0.15rem 0.5rem;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    background: rgba(0, 0, 0, 0.05);
+    white-space: nowrap;
+  }
+  .cat-tag {
+    display: inline-block;
+    padding: 0.15rem 0.5rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .col-langs {
+    display: flex;
+    gap: 0.3rem;
+  }
+  .lang-dot {
+    font-size: 0.6rem;
+    padding: 0.1rem 0.3rem;
+    border-radius: 3px;
+    font-weight: 600;
+  }
+  .lang-dot.has {
+    background: #dcfce7;
+    color: #166534;
+  }
+  .lang-dot.missing {
+    background: rgba(0, 0, 0, 0.04);
+    color: rgba(0, 0, 0, 0.2);
+  }
+
+  /* ── Organism ── */
+  .organ-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1rem;
+  }
+  .organ-card {
+    background: rgba(255, 255, 255, 0.6);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(0, 0, 0, 0.06);
+    border-radius: 12px;
+    padding: 1.2rem;
+    transition:
+      transform 0.2s,
+      box-shadow 0.2s;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+    min-height: 180px;
+  }
+  .organ-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  }
+  .organ-header {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.3rem;
+  }
+  .organ-emoji {
+    font-size: 1.5rem;
+  }
+  .organ-name {
+    font-weight: 700;
+    font-size: 1.1rem;
+  }
+  .organ-metaphor {
+    font-size: 0.8rem;
+    opacity: 0.5;
+    margin-bottom: 0.8rem;
+  }
+  .organ-score-row {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+  }
+  .organ-score {
+    font-size: 1.8rem;
+    font-weight: 800;
+    line-height: 1;
+  }
+  .organ-trend {
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+  .organ-trend.up {
+    color: #4ade80;
+  }
+  .organ-trend.down {
+    color: #f87171;
+  }
+  .organ-trend.stable {
+    color: #94a3b8;
+  }
+  .organ-bar {
+    height: 6px;
+    background: rgba(0, 0, 0, 0.06);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .organ-bar-fill {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 0.6s ease;
+  }
+
+  /* ── Translation ── */
+  .trans-badge {
+    font-size: 0.7rem;
+    font-weight: 400;
+    opacity: 0.5;
+    margin-left: 0.3rem;
+  }
+
+  /* ── Donut Charts ── */
+  .donut-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 2rem;
+    margin-bottom: 1rem;
+  }
+  .donut-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.3rem;
+  }
+  .donut-chart {
+    width: 100px;
+    height: 100px;
+    max-width: 100px;
+    flex-shrink: 0;
+  }
+  .donut-fill {
+    transition: stroke-dasharray 1s ease;
+  }
+  .donut-label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-align: center;
+  }
+  .donut-count {
+    font-size: 0.8rem;
+    opacity: 0.6;
+    font-variant-numeric: tabular-nums;
+  }
+  .translation-matrix-wrapper {
+    overflow-x: auto;
+    margin-top: 1.5rem;
+    border-radius: 8px;
+    border: 1px solid rgba(0, 0, 0, 0.06);
+  }
+  .translation-matrix {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+  }
+  .translation-matrix th,
+  .translation-matrix td {
+    padding: 0.5rem 0.8rem;
+    text-align: center;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.04);
+  }
+  .translation-matrix th {
+    background: rgba(0, 0, 0, 0.03);
+    font-weight: 600;
+  }
+  .translation-matrix td:first-child {
+    text-align: left;
+    min-width: 120px;
+  }
+  .matrix-cell {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .matrix-cell.cell-ssot {
+    background: rgba(59, 130, 246, 0.15);
+    color: #1e40af;
+    font-weight: 700;
+  }
+  .matrix-cell.cell-full {
+    background: rgba(34, 197, 94, 0.2);
+    color: #14532d;
+  }
+  .matrix-cell.cell-partial {
+    background: rgba(250, 204, 21, 0.2);
+    color: #713f12;
+  }
+  .matrix-cell.cell-low {
+    background: rgba(239, 68, 68, 0.15);
+    color: #7f1d1d;
+  }
+  .matrix-cell.cell-none {
+    background: rgba(0, 0, 0, 0.03);
+    color: #94a3b8;
+  }
+
+  /* ── Immune ── */
+  .immune-overview {
+    margin-bottom: 1.5rem;
+  }
+  .defense-lines {
+    display: grid;
+    gap: 0.6rem;
+  }
+  .defense-line {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.6rem 0.8rem;
+    background: rgba(255, 255, 255, 0.5);
+    border-radius: 8px;
+    border: 1px solid rgba(0, 0, 0, 0.04);
+    font-size: 0.85rem;
+  }
+  .defense-desc {
+    opacity: 0.5;
+    margin-left: auto;
+    font-size: 0.8rem;
+  }
+  .queue-desc {
+    font-size: 0.85rem;
+    opacity: 0.5;
+    margin-bottom: 0.8rem;
+  }
+  .citation-stats {
+    display: flex;
+    gap: 2rem;
+    justify-content: center;
+    margin: 1rem 0 1.5rem;
+  }
+  .cit-stat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.2rem;
+  }
+  .cit-num {
+    font-size: 2rem;
+    font-weight: 800;
+    color: #4ade80;
+    font-variant-numeric: tabular-nums;
+  }
+  .cit-num.cit-warn {
+    color: #f59e0b;
+  }
+  .cit-num.cit-danger {
+    color: #ef4444;
+  }
+  .cit-label {
+    font-size: 0.8rem;
+    color: #64748b;
+    font-weight: 500;
+  }
+  .cit-detail {
+    font-size: 0.75rem;
+    color: #94a3b8;
+  }
+  .immune-queue {
+    display: grid;
+    gap: 0.3rem;
+  }
+  .queue-item {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.5rem 0.8rem;
+    border-radius: 6px;
+    text-decoration: none;
+    color: inherit;
+    font-size: 0.85rem;
+    border: 1px solid rgba(0, 0, 0, 0.04);
+    transition: background 0.15s;
+  }
+  .queue-item:hover {
+    background: rgba(59, 130, 246, 0.05);
+  }
+  .queue-cat {
+    font-size: 0.7rem;
+    padding: 0.1rem 0.4rem;
+    border-radius: 4px;
+    background: rgba(0, 0, 0, 0.05);
+    white-space: nowrap;
+  }
+  .queue-title {
+    flex: 1;
+  }
+  .queue-date {
+    opacity: 0.4;
+    font-size: 0.8rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .queue-hidden {
+    display: grid;
+    gap: 0.3rem;
+  }
+  .queue-toggle-btn {
+    display: block;
+    margin: 0.6rem auto 0;
+    padding: 0.45rem 1.2rem;
+    background: transparent;
+    border: 1px solid rgba(0, 0, 0, 0.12);
+    border-radius: 8px;
+    font-size: 0.82rem;
+    color: #64748b;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .queue-toggle-btn:hover {
+    border-color: #8b5cf6;
+    color: #8b5cf6;
+    background: rgba(139, 92, 246, 0.04);
+  }
+  .queue-toggle-btn.expanded {
+    border-color: rgba(0, 0, 0, 0.08);
+  }
+
+  /* ── Growth Area Chart ── */
+  .growth-chart {
+    overflow-x: auto;
+  }
+  .growth-area-wrapper {
+    position: relative;
+  }
+  .growth-svg {
+    display: block;
+  }
+  .growth-svg-label {
+    font-size: 11px;
+    fill: rgba(0, 0, 0, 0.4);
+    font-family: inherit;
+  }
+  .growth-dot {
+    transition: r 0.15s;
+  }
+  .growth-dot-hover:hover + .growth-dot,
+  .growth-dot-hover:hover ~ .growth-dot {
+    r: 5;
+  }
+  .growth-dot-hover {
+    cursor: pointer;
+  }
+  .growth-milestone-label {
+    font-size: 0.65rem;
+    fill: #6d28d9;
+    font-weight: 600;
+    font-family: inherit;
+  }
+  .growth-tooltip {
+    position: absolute;
+    background: rgba(30, 41, 59, 0.92);
+    color: #fff;
+    padding: 0.5rem 0.7rem;
+    border-radius: 8px;
+    font-size: 0.78rem;
+    line-height: 1.4;
+    pointer-events: none;
+    z-index: 10;
+    white-space: nowrap;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  }
+
+  /* ── Health Distribution ── */
+  .health-chart {
+    overflow-x: auto;
+  }
+  .health-svg {
+    display: block;
+  }
+  .health-svg-label {
+    font-size: 11px;
+    fill: rgba(0, 0, 0, 0.4);
+    font-family: inherit;
+  }
+  .health-bar-count {
+    font-size: 12px;
+    font-weight: 700;
+    fill: #1e293b;
+    font-family: inherit;
+  }
+  .health-summary {
+    font-size: 0.9rem;
+    margin-top: 0.8rem;
+    font-weight: 500;
+  }
+
+  /* ── Next Steps ── */
+  .nextsteps-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+  }
+  .nextstep-card {
+    background: #fff;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    border-radius: 12px;
+    padding: 1.5rem;
+    text-align: center;
+    transition:
+      transform 0.2s,
+      box-shadow 0.2s;
+  }
+  .nextstep-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+  }
+  .nextstep-emoji {
+    font-size: 2rem;
+    margin-bottom: 0.5rem;
+  }
+  .nextstep-action {
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: 0.6rem;
+  }
+  .nextstep-detail {
+    font-size: 0.9rem;
+    margin-bottom: 0.3rem;
+  }
+  .nextstep-detail a {
+    color: #3b82f6;
+    text-decoration: none;
+    font-weight: 500;
+  }
+  .nextstep-detail a:hover {
+    text-decoration: underline;
+  }
+  .nextstep-meta {
+    font-size: 0.8rem;
+    opacity: 0.5;
+    margin-bottom: 0.8rem;
+  }
+  .nextstep-link {
+    display: inline-block;
+    padding: 0.4rem 1rem;
+    border: 1px solid rgba(139, 92, 246, 0.3);
+    border-radius: 8px;
+    color: #8b5cf6;
+    text-decoration: none;
+    font-size: 0.82rem;
+    font-weight: 500;
+    transition: all 0.2s;
+  }
+  .nextstep-link:hover {
+    background: rgba(139, 92, 246, 0.06);
+    border-color: #8b5cf6;
+  }
+
+  /* ── Organ File Links ── */
+  .organ-file {
+    margin-top: 0.8rem;
+    padding-top: 0.6rem;
+    border-top: 1px solid rgba(0, 0, 0, 0.06);
+  }
+  .organ-concern {
+    font-size: 0.7rem;
+    color: #f59e0b;
+    margin-top: 0.4rem;
+    padding: 0.2rem 0.5rem;
+    background: rgba(245, 158, 11, 0.06);
+    border-radius: 4px;
+    text-align: center;
+  }
+  .organ-file-link {
+    font-size: 0.75rem;
+    color: #64748b;
+    text-decoration: none;
+    font-family: 'SF Mono', 'Fira Code', monospace;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.2rem 0.5rem;
+    background: rgba(0, 0, 0, 0.03);
+    border-radius: 4px;
+    transition: all 0.2s;
+  }
+  .organ-file-link:hover {
+    color: #8b5cf6;
+    background: rgba(139, 92, 246, 0.08);
+  }
+
+  /* ── Content Analysis ── */
+  .content-analysis-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 1.5rem;
+    align-items: start;
+  }
+  .ca-chart {
+    background: rgba(255, 255, 255, 0.6);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(0, 0, 0, 0.06);
+    border-radius: 12px;
+    padding: 1.5rem;
+  }
+  .ca-stats {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  .ca-stat-card {
+    background: rgba(255, 255, 255, 0.6);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(0, 0, 0, 0.06);
+    border-radius: 12px;
+    padding: 1.2rem;
+    text-align: center;
+  }
+  .ca-stat-number {
+    font-size: 2rem;
+    font-weight: 800;
+    color: #8b5cf6;
+  }
+  .ca-stat-label {
+    font-size: 0.8rem;
+    opacity: 0.5;
+    margin-top: 0.2rem;
+  }
+  .ca-bar-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+  }
+  .ca-bar-label {
+    width: 60px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-align: right;
+    flex-shrink: 0;
+  }
+  .ca-bar-track {
+    flex: 1;
+    height: 24px;
+    background: rgba(0, 0, 0, 0.04);
+    border-radius: 4px;
+    overflow: hidden;
+    position: relative;
+  }
+  .ca-bar-fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 0.8s ease;
+    display: flex;
+    align-items: center;
+    padding-left: 8px;
+  }
+  .ca-bar-count {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: white;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  }
+
+  /* ── Organ Heart Pulse ── */
+  .organ-card-heart {
+    animation: organPulse 2s ease-in-out infinite;
+  }
+  @keyframes organPulse {
+    0%,
+    100% {
+      transform: scale(1);
+    }
+    50% {
+      transform: scale(1.02);
+    }
+  }
+
+  /* ── Activity Feed ── */
+  .activity-feed {
+    position: relative;
+    max-height: 300px;
+    overflow-y: auto;
+  }
+  .activity-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0;
+    position: relative;
+    font-size: 0.85rem;
+  }
+  .activity-dot {
+    position: absolute;
+    left: -1.75rem;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #8b5cf6;
+    border: 2px solid #fafbfc;
+  }
+  .activity-emoji {
+    flex-shrink: 0;
+  }
+  .activity-title {
+    color: inherit;
+    text-decoration: none;
+    font-weight: 500;
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .activity-title:hover {
+    color: #3b82f6;
+    text-decoration: underline;
+  }
+  .activity-cat {
+    flex-shrink: 0;
+    font-size: 0.7rem;
+  }
+  .activity-date {
+    flex-shrink: 0;
+    font-size: 0.78rem;
+    opacity: 0.4;
+    font-variant-numeric: tabular-nums;
+  }
+  /* ── Activity Feed (new style) ── */
+  .feed-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.4rem 0;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.04);
+  }
+  .feed-emoji {
+    flex-shrink: 0;
+  }
+  .feed-title {
+    flex: 1;
+    color: #1e293b;
+    text-decoration: none;
+    font-size: 0.9rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .feed-title:hover {
+    color: #8b5cf6;
+    text-decoration: underline;
+  }
+  .feed-date {
+    font-size: 0.75rem;
+    color: #94a3b8;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .feed-badge {
+    font-size: 0.65rem;
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: #334155;
+    color: #cbd5e1;
+    flex-shrink: 0;
+  }
+  .feed-badge-rewrite {
+    background: #7c3aed22;
+    color: #a78bfa;
+  }
+  .feed-badge-fix {
+    background: #f59e0b22;
+    color: #fbbf24;
+  }
+  .feed-badge-translate {
+    background: #06b6d422;
+    color: #22d3ee;
+  }
+  .feed-badge-feat {
+    background: #10b98122;
+    color: #34d399;
+  }
+
+  /* ── Footer ── */
+  .dashboard-footer {
+    text-align: center;
+    padding: 2rem 0 0;
+    font-size: 0.8rem;
+    opacity: 0.35;
+  }
+
+  /* ── Responsive ── */
+  @media (max-width: 768px) {
+    .content-analysis-grid {
+      grid-template-columns: 1fr;
+    }
+    .dashboard {
+      padding: 1rem;
+    }
+    .hero-title {
+      font-size: 1.5rem;
+    }
+    .hero-stats {
+      gap: 1.5rem;
+    }
+    .hero-stat-value {
+      font-size: 2rem;
+    }
+    .vitals-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .registry-controls {
+      flex-direction: column;
+    }
+    .registry-filters {
+      flex-wrap: wrap;
+    }
+    .organ-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .nextsteps-grid {
+      grid-template-columns: 1fr;
+    }
+    .defense-line {
+      flex-wrap: wrap;
+    }
+    .defense-desc {
+      margin-left: 0;
+      width: 100%;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .vitals-grid {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.6rem;
+    }
+    .vital-value {
+      font-size: 1.8rem;
+    }
+    .hero-stats {
+      flex-direction: column;
+      gap: 0.8rem;
+    }
+    .hero-stat-value {
+      font-size: 1.8rem;
+    }
+    .organ-grid {
+      grid-template-columns: 1fr;
+    }
+    .donut-row {
+      gap: 1rem;
+    }
+    .donut-chart {
+      width: 80px;
+      height: 80px;
+    }
+  }
+
+  /* ── GA4 Analytics ── */
+  .analytics-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+  .analytics-totals {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 0.8rem;
+  }
+  .ga-stat-card {
+    background: rgba(255, 255, 255, 0.6);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(0, 0, 0, 0.06);
+    border-radius: 12px;
+    padding: 1rem;
+    text-align: center;
+  }
+  .ga-stat-icon {
+    font-size: 1.3rem;
+    margin-bottom: 0.3rem;
+  }
+  .ga-stat-value {
+    font-size: 1.6rem;
+    font-weight: 800;
+    color: #1e293b;
+    line-height: 1.2;
+  }
+  .ga-stat-label {
+    font-size: 0.75rem;
+    color: #94a3b8;
+    margin-top: 0.2rem;
+  }
+  .analytics-detail-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+  }
+  .analytics-pages,
+  .analytics-countries,
+  .analytics-sources {
+    background: rgba(255, 255, 255, 0.6);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(0, 0, 0, 0.06);
+    border-radius: 12px;
+    padding: 1.2rem;
+  }
+  .ga-source-row,
+  .ga-country-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.35rem 0;
+    font-size: 0.85rem;
+  }
+  .ga-source-name,
+  .ga-country-name {
+    width: 120px;
+    flex-shrink: 0;
+    font-weight: 500;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .ga-source-bar-track,
+  .ga-country-bar-track {
+    flex: 1;
+    height: 8px;
+    background: rgba(0, 0, 0, 0.04);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .ga-source-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #8b5cf6, #6366f1);
+    border-radius: 4px;
+    transition: width 0.8s ease;
+  }
+  .ga-country-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #06b6d4, #3b82f6);
+    border-radius: 4px;
+    transition: width 0.8s ease;
+  }
+  .ga-source-count,
+  .ga-country-count {
+    width: 60px;
+    text-align: right;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #64748b;
+    flex-shrink: 0;
+  }
+  .ga-country-flag {
+    font-size: 1.1rem;
+    flex-shrink: 0;
+  }
+  .ga-page-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.35rem 0;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.04);
+  }
+  .ga-page-rank {
+    width: 22px;
+    height: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
+    background: rgba(139, 92, 246, 0.1);
+    color: #8b5cf6;
+    font-size: 0.7rem;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .ga-page-name {
+    flex: 1;
+    font-size: 0.85rem;
+    color: #1e293b;
+    text-decoration: none;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .ga-page-name:hover {
+    color: #8b5cf6;
+    text-decoration: underline;
+  }
+  .ga-page-pv {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #64748b;
+    flex-shrink: 0;
+  }
+  @media (max-width: 768px) {
+    .analytics-detail-grid {
+      grid-template-columns: 1fr;
+    }
+    .analytics-totals {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+</style>

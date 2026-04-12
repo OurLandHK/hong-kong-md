@@ -1,0 +1,34 @@
+id: "三文魚"
+category: "food"
+fork_type: "semantic"
+
+display:
+  hongkong: ""
+  taiwan: "鮭魚"
+  china: "三文魚"
+  southeast_asia: ""
+
+english: ""
+
+etymology:
+  origin: ""
+  hongkong_path: ""
+  taiwan_path: ""
+  china_path: ""
+  fork_point: ""
+  fork_cause: ""
+
+usage:
+  hongkong_formal: true
+  hongkong_casual: true
+  exceptions: ""
+
+status: "stable"
+
+notes: ""
+
+sources:
+  - "fanhuaji-config"
+
+added: "2026-03-31"
+updated: "2026-03-31"

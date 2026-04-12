@@ -1,1 +1,1 @@
-export type Lang = 'en' | 'zh-HK';
+export type Lang = 'en' | 'zh-HK' | 'ja' | 'ko';

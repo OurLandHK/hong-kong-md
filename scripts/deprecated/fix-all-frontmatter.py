@@ -45,7 +45,7 @@ def extract_description_from_content(content):
                 break
     
     desc = ' '.join(desc_lines)[:150]
-    return desc if desc else "香港相關知識文章"
+    return desc if desc else "台灣相關知識文章"
 
 def fix_frontmatter(filepath):
     """修復單個檔案的 frontmatter"""
@@ -74,7 +74,7 @@ def fix_frontmatter(filepath):
     description = extract_description_from_content(body)
     
     # 從舊 frontmatter 提取 tags
-    tags = ["香港"]
+    tags = ["台灣"]
     if old_frontmatter:
         tag_match = re.search(r'tags:\s*\[(.*?)\]', old_frontmatter)
         if tag_match:
@@ -95,7 +95,7 @@ title: "{title}"
 description: "{description[:200]}..."
 date: 2026-03-17T00:00:00Z
 tags: [{tags_str}]
-author: "hongkong.md 社群"
+author: "taiwan.md 社群"
 difficulty: "beginner"
 readingTime: 8
 featured: false

@@ -3,7 +3,7 @@ title: 'Lifestyle'
 description: '港鐵文化、飲茶日常、行山、街市、打風訊號'
 date: 2026-03-24
 category: lifestyle
-tags: []
+tags: [生活, Hub]
 featured: true
 lastVerified: '2026-03-24'
 lastHumanReview: false
