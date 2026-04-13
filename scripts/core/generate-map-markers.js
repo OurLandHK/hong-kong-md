@@ -12,7 +12,7 @@ console.log('🗺️ Taiwan.md Map Marker Generation Script');
 // 讀取 geocode 對照表
 const geocodeData = JSON.parse(
   fs.readFileSync(
-    path.join(__dirname, '../../src/data/taiwan-geocode.json'),
+    path.join(__dirname, '../../src/data/hongkong-geocode.json'),
     'utf8',
   ),
 );
