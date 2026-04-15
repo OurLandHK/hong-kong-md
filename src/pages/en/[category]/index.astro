@@ -11,6 +11,7 @@ import {
   getCategoryConfigs,
   type CategoryKey,
 } from '../../../utils/categoryConfig';
+const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
 
 const safeMatter = (fileContent: string) => {
   try {
@@ -168,7 +169,7 @@ function resolveWikilinks(md: string, currentCategory: string) {
         a.slug === encodeURIComponent(target),
     );
     if (matchArticle) {
-      const url = `/en/${currentCategory}/${matchArticle.slug}`;
+      const url = `${basePath}/en/${currentCategory}/${matchArticle.slug}`;
       return bold ? `[**${label}**](${url})` : `[${label}](${url})`;
     }
     return bold ? `**${label}**` : label;
@@ -361,7 +362,7 @@ const otherCategories = categories
                 <nav class="sidebar-nav">
                   <span class="sidebar-label">Topics</span>
                   {subcategoryGroups.map((group) => (
-                    <a href={`#sub-${group.name}`} class="sidebar-item">
+                    <a href={`${basePath}#sub-${group.name}`} class="sidebar-item">
                       {group.name}
                       <span class="sidebar-count">{group.articles.length}</span>
                     </a>
@@ -373,7 +374,7 @@ const otherCategories = categories
               <nav class="sidebar-nav">
                 <span class="sidebar-label">Other Topics</span>
                 {otherCategories.map((cat) => (
-                  <a href={`/en/${cat.key}`} class="sidebar-item sidebar-other">
+                  <a href={`${basePath}/en/${cat.key}`} class="sidebar-item sidebar-other">
                     <span>
                       {cat.icon} {cat.name}
                     </span>
@@ -389,7 +390,7 @@ const otherCategories = categories
                   <span class="featured-label">Featured</span>
                   {topPicks.slice(0, 3).map((article: any) => (
                     <a
-                      href={`/en/${category}/${encodeURIComponent(article.slug)}`}
+                      href={`${basePath}/en/${category}/${encodeURIComponent(article.slug)}`}
                       class="featured-chip"
                     >
                       ★ {article.title}
@@ -423,7 +424,7 @@ const otherCategories = categories
                     <div class="article-rows">
                       {group.articles.map((article: any) => (
                         <a
-                          href={`/en/${category}/${encodeURIComponent(article.slug)}`}
+                          href={`${basePath}/en/${category}/${encodeURIComponent(article.slug)}`}
                           class={`article-row ${article.featured ? 'is-featured' : ''}`}
                           data-title={article.title}
                         >

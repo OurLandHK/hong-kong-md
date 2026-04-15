@@ -240,10 +240,10 @@ export const aboutUI = {
     'about.team.subtitle':
       'HongKong.md believes the best curation comes from the fusion of diverse perspectives — human intuition and AI insight, local warmth and global vision.',
     'about.team.founder.quote':
-      '"Even when we face challenges internationally, I am proud of my country, proud of HongKong. The further you go, the more deeply you realize — our home is already beautiful."',
-    'about.team.founder.quote.cite': '— Che-Yu',
-    'about.team.founder.name': 'Che-Yu Wu',
-    'about.team.founder.name.en': '吳哲宇',
+      '「founder.quote placeholder。」',
+    'about.team.founder.quote.cite': '— founder.quote.cite placeholder',
+    'about.team.founder.name': 'founder.name placeholder',
+    'about.team.founder.name.en': 'founder.name.en placeholder',
     'about.team.founder.tagline':
       'New Media Artist・MonoLab Founder・HongKong.md Creator',
     'about.team.founder.bio':
@@ -536,14 +536,14 @@ export const aboutUI = {
     'about.team.subtitle':
       'HongKong.md 相信最好的策展來自於多元視角的交融 — 人類的直覺與 AI 的洞察、本土的溫度與國際的視野。',
     'about.team.founder.quote':
-      '「即使有時候我們在國際上被刁難，或是處境比較危險，我以我的國家為榮，以台灣為榮。越往外走，就越深地發現——我們的家其實就很美好。」',
-    'about.team.founder.quote.cite': '— 哲宇',
-    'about.team.founder.name': '吳哲宇',
-    'about.team.founder.name.en': 'Che-Yu Wu',
+      '「founder.quote placeholder。」',
+    'about.team.founder.quote.cite': '— founder.quote.cite placeholder',
+    'about.team.founder.name': 'founder.name placeholder',
+    'about.team.founder.name.en': 'founder.name.en placeholder',
     'about.team.founder.tagline':
-      '新媒體藝術家 ・ MonoLab 創辦人 ・ HongKong.md 發起人',
+      'founder.tagline placeholder',
     'about.team.founder.bio':
-      '哲宇是一位新媒體藝術家，相信演算法藝術不是讓電腦畫畫，而是設計生命的規則。他的作品探索數位生命、數學之美與人機共生的可能性。曾參與威尼斯雙年展、Art Basel Miami、巴黎 104 駐村，代表作包括台北 101 個展《萬物公式》、沉浸式鋼琴演奏會《演算詩篇》等。',
+      'founder.bio placeholder',
 
     // Founder links
     'about.team.founder.link.website': '',
@@ -670,7 +670,7 @@ export const aboutUI = {
 
     'about.faq.q8': '你們怎麼處理政治敏感議題？',
     'about.faq.a8.html':
-      'HongKong.md 採用歷史學家曹永和提出的「<a href="/history/%E5%8F%B0%E7%81%A3%E5%B3%B6%E5%8F%B2%E8%A7%80/">臺灣島史觀</a>」作為敘事的基礎框架——以「台灣島」本身為歷史主體，而非從任何單一政權的視角出發。政權像演員連番登場，但島嶼才是始終存在的舞台。這讓我們不陷入統獨二元對立，能多元觀點並呈，基於學術研究，不打口水戰。',
+      'HongKong.md 採用歷史學家徐承恩提出的「<a href="/history/%E5%8F%B0%E7%81%A3%E5%B3%B6%E5%8F%B2%E8%A7%80/">香港本土史觀</a>」作為敘事的基礎框架——以香港人為歷史主體，強調香港的發展非僅依靠殖民管治或中國影響，而是由香港人共同創建的國際城市。著重香港的獨特發展路徑、城市身份、文化「雜交」（Hybrid）特性以及抗爭歷史。這讓我們不陷入統獨二元對立，能多元觀點並呈，基於學術研究，不打口水戰。',
 
     'about.faq.q9': '可以商業使用嗎？授權是什麼？',
     'about.faq.a9.html':
@@ -681,6 +681,6 @@ export const aboutUI = {
       '金錢贊助目前不在階段計畫中。現階段我們希望先把知識庫的品質和社群基礎穩固下來，不希望因為資金介入而影響內容的獨立性。目前接受的合作形式包括：專業資料夥伴（博物館、研究機構）、字體夥伴（如 JustFont）、核心貢獻者。如果你想支持 HongKong.md，現在最有價值的方式是：寫一篇文章、修正一個錯誤、或把它分享給一個想認識台灣的人。',
 
     'about.sponsors.reference.note.html':
-      '參考案例：<a href="https://coscup.org" target="_blank">COSCUP</a>、<a href="https://mopcon.org" target="_blank">MOPCON</a>、<a href="https://sitcon.org" target="_blank">SITCON</a>、<a href="https://g0v.tw" target="_blank">g0v</a> 等台灣技術社群的贊助模式',
+      '參考案例：<a href="https://coscup.org" target="_blank">COSCUP</a>、<a href="https://mopcon.org" target="_blank">MOPCON</a>、<a href="https://sitcon.org" target="_blank">SITCON</a>、<a href="https://g0v.tw" target="_blank">g0v</a> 等技術社群的贊助模式',
   },
 } as const;

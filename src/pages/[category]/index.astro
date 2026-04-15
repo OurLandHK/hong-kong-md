@@ -452,7 +452,7 @@ const otherCategories = categories
               <nav class="sidebar-nav">
                 <span class="sidebar-label">其他主題</span>
                 {otherCategories.map((cat) => (
-                  <a href={`/${cat.key}`} class="sidebar-item sidebar-other">
+                  <a href={`${basePath}/${cat.key}`} class="sidebar-item sidebar-other">
                     <span>
                       {cat.icon} {cat.name}
                     </span>
@@ -468,7 +468,7 @@ const otherCategories = categories
                   <span class="featured-label">精選</span>
                   {topPicks.slice(0, 3).map((article: any) => (
                     <a
-                      href={`/${category}/${encodeURIComponent(article.slug)}`}
+                      href={`${basePath}/${category}/${encodeURIComponent(article.slug)}`}
                       class="featured-chip"
                     >
                       ★ {article.title}
@@ -502,7 +502,7 @@ const otherCategories = categories
                     <div class="article-rows">
                       {group.articles.map((article: any) => (
                         <a
-                          href={`/${category}/${encodeURIComponent(article.slug)}`}
+                          href={`${basePath}/${category}/${encodeURIComponent(article.slug)}`}
                           class={`article-row ${article.featured ? 'is-featured' : ''}`}
                           data-title={article.title}
                           data-date={article.date || ''}

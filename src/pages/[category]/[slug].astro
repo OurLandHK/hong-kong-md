@@ -16,6 +16,9 @@ import {
   type CategoryKey,
 } from '../../utils/categoryConfig';
 
+const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+
 // ── Git helpers ───────────────────────────────────────────────────────────────
 let _gitCache: Map<
   string,
@@ -421,7 +424,7 @@ const encodedTitle = encodeURIComponent(title);
             )
           }
           <a
-            href={`/${category}`}
+            href={`${basePath}/${category}`}
             class="meta-category-link"
             style={`color:${categoryInfo.color};`}
           >
